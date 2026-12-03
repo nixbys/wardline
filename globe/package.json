@@ -15,7 +15,7 @@
     "satellite.js": "^7.2.0"
   },
   "devDependencies": {
-    "vite": "^8.3.8",
+    "vite": "^8.4.0",
     "vite-plugin-cesium": "^1.2.23"
   }
 }
