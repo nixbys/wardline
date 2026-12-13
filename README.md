@@ -1,3 +1,5 @@
+<img src="brand/mark.svg" width="56" height="56" alt="">
+
 # Wardline
 
 [![CI](https://github.com/nixbys/wardline/actions/workflows/ci.yml/badge.svg)](https://github.com/nixbys/wardline/actions/workflows/ci.yml)
