@@ -59,6 +59,17 @@ a fix has shipped and we've agreed on disclosure — see below.
   gap, not a vulnerability).
 - Anything in `.venv/`, generated caches, or other non-shipped local files.
 
+## Known issues
+
+- **orjson 3.13.0** (PYSEC-2026-4403, -4404, -4405, -4406): hash collisions, heap
+  overflows and a use-after-free in `orjson.loads()`/`dumps()`. Wardline doesn't call
+  orjson; Prefect, which runs the ingestion flows, does, and ingested content comes from
+  outside sources, so these can't be ruled out as unreachable. Every orjson release from
+  2.0.10 on is affected and no fixed release exists, so there's nothing to pin to. CI
+  ignores these four IDs until a fix ships or 2027-01-31, whichever comes first. If
+  there's still no fix in January, Prefect becomes an optional install so the default
+  deployment doesn't carry orjson.
+
 ## Supported versions
 
 This project doesn't cut tagged releases yet (see `CHANGELOG.md`) — only the
