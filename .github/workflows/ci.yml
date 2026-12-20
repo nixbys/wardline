@@ -130,9 +130,16 @@ jobs:
         # Static analysis of src/ only -- no need to install the package.
         run: pip install bandit==1.9.4 && bandit -r src
       - name: pip-audit (dependency vulnerabilities)
+        # Temporary: orjson 3.13.0 (required by prefect) has four advisories
+        # with no fixed release yet. Remove these ignores once Dependabot
+        # bumps orjson to a fixed version, or by 2027-01-31 at the latest.
         run: |
           pip install pip-audit==2.10.1
-          pip-audit -r requirements-lock.txt
+          pip-audit -r requirements-lock.txt \
+            --ignore-vuln PYSEC-2026-4403 \
+            --ignore-vuln PYSEC-2026-4404 \
+            --ignore-vuln PYSEC-2026-4405 \
+            --ignore-vuln PYSEC-2026-4406
       - name: Gitleaks (secret scanning)
         # The CLI directly, not gitleaks/gitleaks-action, to avoid that
         # wrapper's org-licensing terms -- the underlying tool is MIT
