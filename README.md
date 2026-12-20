@@ -31,6 +31,8 @@ Seven planes:
 | Query plane | `src/wardline/query/`, `src/wardline/agent/` | The RAG pipeline (`query/pipeline.py`) and the bounded agentic research loop (`agent/loop.py`), both citation-verified before returning; the research-mode agent can scope two differently-dated searches to answer "how did X change between A and B" questions |
 | Governance & security | `src/wardline/governance/` | Bearer-token auth, RBAC + ABAC, engagement-scoping for dual-use connectors, an admin kill switch, and an append-only audit log enforced by a Postgres trigger (not just application code) — plus a mode-level coverage-gap report (`GET /v1/audit/coverage-gaps`) surfaced in the [Ops Console](docs/guide.md#ops-console) |
 
+Trust boundaries, threats per boundary and accepted risks are in [THREAT_MODEL.md](THREAT_MODEL.md).
+
 ## Setup
 
 Requires Docker (or Podman with the `docker-compose` external provider) and network access.

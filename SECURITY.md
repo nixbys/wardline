@@ -5,6 +5,9 @@ engagement-scoped dual-use connectors (Shodan lookups, active nmap scans) —
 a real vulnerability here has real consequences. Please report privately, not
 as a public issue.
 
+What is trusted, where the trust boundaries are and which risks are accepted:
+[THREAT_MODEL.md](THREAT_MODEL.md).
+
 ## Reporting a vulnerability
 
 **Preferred**: use GitHub's private
