@@ -100,6 +100,16 @@
     localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history.slice(0, MAX_HISTORY)));
   }
 
+  // Source URIs come from connectors and upload filenames, so only http(s)
+  // becomes a link; anything else (e.g. a javascript: filename) is shown as text.
+  function isWebUrl(str) {
+    try {
+      return ["http:", "https:"].includes(new URL(str).protocol);
+    } catch {
+      return false;
+    }
+  }
+
   function escapeHtml(str) {
     return String(str).replace(/[&<>"']/g, (c) => ({
       "&": "&amp;",
@@ -585,7 +595,7 @@
             <span class="source-row__meta">
               <span class="badge">${escapeHtml(s.kind)}</span>
               ${s.license ? `<span>${escapeHtml(s.license)}</span>` : ""}
-              ${s.uri ? `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noreferrer">${escapeHtml(s.uri)}</a>` : ""}
+              ${s.uri ? (isWebUrl(s.uri) ? `<a href="${escapeHtml(s.uri)}" target="_blank" rel="noreferrer">${escapeHtml(s.uri)}</a>` : `<span>${escapeHtml(s.uri)}</span>`) : ""}
             </span>
           </div>
         </div>`
