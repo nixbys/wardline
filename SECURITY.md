@@ -5,6 +5,9 @@ engagement-scoped dual-use connectors (Shodan lookups, active nmap scans) —
 a real vulnerability here has real consequences. Please report privately, not
 as a public issue.
 
+What is trusted, where the trust boundaries are and which risks are accepted:
+[THREAT_MODEL.md](THREAT_MODEL.md).
+
 ## Reporting a vulnerability
 
 **Preferred**: use GitHub's private
@@ -55,6 +58,25 @@ a fix has shipped and we've agreed on disclosure — see below.
 - Missing rate limits on non-security-sensitive endpoints (a known product
   gap, not a vulnerability).
 - Anything in `.venv/`, generated caches, or other non-shipped local files.
+
+## Known issues
+
+- **orjson 3.13.0** (PYSEC-2026-4403, -4404, -4405, -4406): hash collisions, heap
+  overflows and a use-after-free in `orjson.loads()`/`dumps()`. Wardline doesn't call
+  orjson; Prefect, which runs the ingestion flows, does, and ingested content comes from
+  outside sources, so these can't be ruled out as unreachable. Every orjson release from
+  2.0.10 on is affected and no fixed release exists, so there's nothing to pin to. CI
+  ignores these four IDs until a fix ships or 2027-01-31, whichever comes first. If
+  there's still no fix in January, Prefect becomes an optional install so the default
+  deployment doesn't carry orjson.
+- **pillow 13.0.0** (CVE-2026-137940, GHSA-rr9w-vmjp-9cg9): integer division and modulo in
+  `ImageMath` can raise a hardware exception and crash the process. `ImageMath` runs only
+  when code calls it with an expression; opening, decoding or saving an image never does.
+  Wardline only renders PDF pages to images for OCR, and neither Wardline nor pdf2image,
+  pytesseract or transformers calls `ImageMath` (checked 2026-12-22), so it is unreachable
+  from uploaded content.
+  No fixed release exists yet. CI ignores this ID until Dependabot bumps pillow to a fixed
+  version or 2027-01-31, whichever comes first.
 
 ## Supported versions
 
