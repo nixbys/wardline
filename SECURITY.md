@@ -69,6 +69,14 @@ a fix has shipped and we've agreed on disclosure — see below.
   ignores these four IDs until a fix ships or 2027-01-31, whichever comes first. If
   there's still no fix in January, Prefect becomes an optional install so the default
   deployment doesn't carry orjson.
+- **pillow 13.0.0** (CVE-2026-137940, GHSA-rr9w-vmjp-9cg9): integer division and modulo in
+  `ImageMath` can raise a hardware exception and crash the process. `ImageMath` runs only
+  when code calls it with an expression; opening, decoding or saving an image never does.
+  Wardline only renders PDF pages to images for OCR, and neither Wardline nor pdf2image,
+  pytesseract or transformers calls `ImageMath` (checked 2026-12-22), so it is unreachable
+  from uploaded content.
+  No fixed release exists yet. CI ignores this ID until Dependabot bumps pillow to a fixed
+  version or 2027-01-31, whichever comes first.
 
 ## Supported versions
 
