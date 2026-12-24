@@ -23,6 +23,19 @@ updates:
       # drop this once scripts/regenerate_lockfile.sh --upgrade picks it up.
       - dependency-name: "tokenizers"
         versions: [">=1"]
+      # pyproject.toml caps av below 19: faster-whisper 1.2.1 passes
+      # av.open(metadata_errors=...), which PyAV 19 removed.
+      - dependency-name: "av"
+        versions: [">=19"]
+      # torch pins its CUDA wheels to exact versions; they move when torch
+      # does, and a separate bump can never resolve.
+      - dependency-name: "nvidia-*"
+      - dependency-name: "cuda-toolkit"
+      # Held by other packages: sympy needs mpmath below 1.4, and
+      # opensearch-py pins opensearch-protobufs exactly.
+      - dependency-name: "mpmath"
+        versions: [">=1.4"]
+      - dependency-name: "opensearch-protobufs"
 
   # globe/ (the Cesium front end)
   - package-ecosystem: "npm"

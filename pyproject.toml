@@ -80,7 +80,7 @@ dev = [
   "respx>=0.22",
   "testcontainers[postgres]>=4.9",
   "moto[textract]>=5.0",
-  "ruff==0.16.3",
+  "ruff==0.17.8",
 ]
 
 [tool.hatch.build.targets.wheel]
