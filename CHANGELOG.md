@@ -7,6 +7,7 @@ releases, so entries are grouped by date instead of version number.
 ## [Unreleased]
 
 ### Changed
+- Dependencies: ruff 0.17.8 (lock and CI tools). Dependabot now skips bumps that other packages make impossible: the CUDA wheels torch pins, mpmath (sympy needs it below 1.4), opensearch-protobufs (pinned by opensearch-py) and av 19 (faster-whisper 1.2.1 needs an argument PyAV 19 removed).
 - Wardline is free and open source. Paid plans are gone: every account gets every query mode,
   one flat query rate limit (`RATE_LIMIT_QUERY_PER_MINUTE`) and one source cap
   (`QUERY_MAX_SOURCES`, default 50). Removed Stripe subscriptions, `common/plans.py`,
