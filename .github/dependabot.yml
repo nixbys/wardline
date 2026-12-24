@@ -15,6 +15,14 @@ updates:
       pip-security:
         applies-to: security-updates
         patterns: ["*"]
+    ignore:
+      # pyproject.toml bounds splink below 5 (5.0 renames the bf_ columns).
+      - dependency-name: "splink"
+        versions: [">=5"]
+      # tokenizers 1.0 conflicts with the transformers release in the lock;
+      # drop this once scripts/regenerate_lockfile.sh --upgrade picks it up.
+      - dependency-name: "tokenizers"
+        versions: [">=1"]
 
   # globe/ (the Cesium front end)
   - package-ecosystem: "npm"
