@@ -61,8 +61,7 @@ Paths are relative to `src/wardline/` unless they start with `migrations/`, `doc
 - **Anything outside lawful, public, licensed or user-provided data.** Interception, unauthorized access and mass surveillance are not built; see [What this is not](README.md#what-this-is-not).
 - **An attacker who already holds `admin` credentials or host access.** Secrets, TLS and IAM are the operator's responsibility ([SECURITY.md](SECURITY.md#whats-out-of-scope)).
 - **Prompt injection is reduced, not solved.** No prompt rule fully stops it; the limits that hold regardless are the read-only agent tools and citation verification.
-- **orjson 3.13.0 advisories (PYSEC-2026-4403 to 4406).** orjson is required by prefect and had no fixed release at the time of writing. CI ignores these four advisories until Dependabot bumps orjson or 2027-01-31, whichever comes first (`.github/workflows/ci.yml`).
-- **pillow 13.0.0 advisory (CVE-2026-137940).** It affects `ImageMath`, which nothing in Wardline calls, and has no fixed release yet. CI ignores it on the same terms as orjson ([SECURITY.md](SECURITY.md#known-issues)).
+- **pillow 13.0.0 advisory (CVE-2026-137940).** It affects `ImageMath`, which nothing in Wardline calls, and has no fixed release yet. CI ignores it until Dependabot bumps pillow to a fixed version or 2027-01-31, whichever comes first ([SECURITY.md](SECURITY.md#known-issues)).
 - **Rate limits on non-sensitive endpoints** are a known product gap, not a vulnerability.
 
 ## Known gaps

@@ -18,7 +18,7 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - run: pip install ruff==0.16.3
+      - run: pip install --require-hashes -r .github/requirements-ci.txt
       - run: ruff check src tests
 
   test:
@@ -82,7 +82,10 @@ jobs:
       - name: Install system dependencies
         run: sudo apt-get update && sudo apt-get install -y tesseract-ocr poppler-utils
       - name: Install package
-        run: pip install -e ".[dev]" && python -m spacy download en_core_web_sm
+        run: |
+          pip install --require-hashes -r requirements-lock.txt
+          pip install --no-deps -e .
+          python -m spacy download en_core_web_sm
       - name: Run migrations
         env:
           POSTGRES_HOST: localhost
@@ -128,21 +131,14 @@ jobs:
           python-version: "3.12"
       - name: Bandit (SAST)
         # Static analysis of src/ only -- no need to install the package.
-        run: pip install bandit==1.9.4 && bandit -r src
+        run: pip install --require-hashes -r .github/requirements-ci.txt && bandit -r src
       - name: pip-audit (dependency vulnerabilities)
-        # Temporary: orjson 3.13.0 (required by prefect) has four advisories
-        # with no fixed release yet. Remove these ignores once Dependabot
-        # bumps orjson to a fixed version, or by 2027-01-31 at the latest.
-        # Also temporary: pillow 13.0.0 CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9)
+        # Temporary: pillow 13.0.0 CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9)
         # is in ImageMath, which nothing here calls, and has no fixed release.
         # Same end: a fixed pillow from Dependabot, or 2027-01-31.
         run: |
-          pip install pip-audit==2.10.1
+          pip install --require-hashes -r .github/requirements-ci.txt
           pip-audit -r requirements-lock.txt \
-            --ignore-vuln PYSEC-2026-4403 \
-            --ignore-vuln PYSEC-2026-4404 \
-            --ignore-vuln PYSEC-2026-4405 \
-            --ignore-vuln PYSEC-2026-4406 \
             --ignore-vuln CVE-2026-137940 \
             --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Gitleaks (secret scanning)

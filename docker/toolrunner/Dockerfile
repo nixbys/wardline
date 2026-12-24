@@ -1,13 +1,16 @@
 # Single-purpose scan-execution sidecar for wardline.connectors.nmap_scan.
 # See app.py's module docstring for why this is a separate container rather
 # than a library import into the api/worker images.
-FROM python:3.12-slim
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends nmap \
     && rm -rf /var/lib/apt/lists/*
 
-RUN pip install --no-cache-dir "fastapi>=0.115,<0.116" "uvicorn[standard]>=0.32,<0.33"
+# requirements.txt pins fastapi<0.116 and uvicorn[standard]<0.33 with hashes;
+# regenerate it with uv pip compile --generate-hashes when bumping them.
+COPY requirements.txt .
+RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
 # Deliberately non-root: the endpoint only ever runs a TCP-connect-style
 # scan (no `-sS`), which doesn't need NET_RAW/NET_ADMIN, so there's no

@@ -11,7 +11,7 @@ What is trusted, where the trust boundaries are and which risks are accepted:
 ## Reporting a vulnerability
 
 **Preferred**: use GitHub's private
-[Report a vulnerability](../../security/advisories/new) flow (Security tab →
+[Report a vulnerability](https://github.com/nixbys/wardline/security/advisories/new) flow (Security tab →
 Advisories → "Report a vulnerability") on this repo. It reaches maintainers
 directly without creating a public issue, and lets us coordinate a fix and a
 disclosure timeline with you through the same thread.
@@ -61,14 +61,6 @@ a fix has shipped and we've agreed on disclosure — see below.
 
 ## Known issues
 
-- **orjson 3.13.0** (PYSEC-2026-4403, -4404, -4405, -4406): hash collisions, heap
-  overflows and a use-after-free in `orjson.loads()`/`dumps()`. Wardline doesn't call
-  orjson; Prefect, which runs the ingestion flows, does, and ingested content comes from
-  outside sources, so these can't be ruled out as unreachable. Every orjson release from
-  2.0.10 on is affected and no fixed release exists, so there's nothing to pin to. CI
-  ignores these four IDs until a fix ships or 2027-01-31, whichever comes first. If
-  there's still no fix in January, Prefect becomes an optional install so the default
-  deployment doesn't carry orjson.
 - **pillow 13.0.0** (CVE-2026-137940, GHSA-rr9w-vmjp-9cg9): integer division and modulo in
   `ImageMath` can raise a hardware exception and crash the process. `ImageMath` runs only
   when code calls it with an expression; opening, decoding or saving an image never does.
