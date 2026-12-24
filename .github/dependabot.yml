@@ -2,9 +2,10 @@
 # (security updates as a second one) instead of one PR per package.
 version: 2
 updates:
-  # pyproject.toml and requirements-lock.txt
+  # pyproject.toml, requirements-lock.txt, .github/requirements-ci.txt and
+  # docker/toolrunner/requirements.txt (all hashed)
   - package-ecosystem: "pip"
-    directory: "/"
+    directories: ["/", "/.github", "/docker/toolrunner"]
     schedule:
       interval: "weekly"
     groups:
@@ -28,9 +29,10 @@ updates:
         applies-to: security-updates
         patterns: ["*"]
 
-  # docker/Dockerfile.api and docker/Dockerfile.worker
+  # docker/Dockerfile.api, docker/Dockerfile.worker and docker/toolrunner/
+  # (base images are pinned by digest; Dependabot bumps the digest)
   - package-ecosystem: "docker"
-    directory: "/docker"
+    directories: ["/docker", "/docker/toolrunner"]
     schedule:
       interval: "weekly"
     ignore:
