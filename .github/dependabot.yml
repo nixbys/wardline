@@ -2,10 +2,10 @@
 # (security updates as a second one) instead of one PR per package.
 version: 2
 updates:
-  # pyproject.toml, requirements-lock.txt, .github/requirements-ci.txt and
-  # docker/toolrunner/requirements.txt (all hashed)
+  # pyproject.toml, requirements-lock.txt and .github/requirements-ci.txt
+  # (all hashed)
   - package-ecosystem: "pip"
-    directories: ["/", "/.github", "/docker/toolrunner"]
+    directories: ["/", "/.github"]
     schedule:
       interval: "weekly"
     groups:
@@ -36,6 +36,28 @@ updates:
       - dependency-name: "mpmath"
         versions: [">=1.4"]
       - dependency-name: "opensearch-protobufs"
+      # Prefect 3.9 (the newest) needs fastapi below 0.166 and python-dateutil
+      # below 3; spaCy 3.8 needs srsly below 3. Drop each once they allow it.
+      - dependency-name: "fastapi"
+        versions: [">=0.166"]
+      - dependency-name: "python-dateutil"
+        versions: [">=3"]
+      - dependency-name: "srsly"
+        versions: [">=3"]
+
+  # docker/toolrunner/requirements.txt (hashed): its own fastapi, not held by
+  # Prefect, so it keeps updating
+  - package-ecosystem: "pip"
+    directory: "/docker/toolrunner"
+    schedule:
+      interval: "weekly"
+    groups:
+      toolrunner:
+        applies-to: version-updates
+        patterns: ["*"]
+      toolrunner-security:
+        applies-to: security-updates
+        patterns: ["*"]
 
   # globe/ (the Cesium front end)
   - package-ecosystem: "npm"
