@@ -7,8 +7,10 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends nmap \
     && rm -rf /var/lib/apt/lists/*
 
-# requirements.txt pins fastapi<0.116 and uvicorn[standard]<0.33 with hashes;
-# regenerate it with uv pip compile --generate-hashes when bumping them.
+# requirements.txt locks fastapi and uvicorn[standard] with hashes. Regenerate:
+#   printf 'fastapi\nuvicorn[standard]\n' | uv pip compile - --upgrade \
+#     --python-version 3.12 --python-platform x86_64-manylinux_2_28 \
+#     --no-header --no-annotate --generate-hashes -o requirements.txt
 COPY requirements.txt .
 RUN pip install --no-cache-dir --require-hashes -r requirements.txt
 
