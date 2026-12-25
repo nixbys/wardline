@@ -69,3 +69,21 @@ def test_copied_markup_with_unknown_id_is_still_dropped():
 def test_bare_id_attribute_counts_as_a_citation():
     v = verify_citations('Lanternly was founded in 2019 [id="chunk_a1"].', {"chunk_a1"})
     assert v.claims[0].supported_by == ["chunk_a1"]
+
+
+def test_numbered_list_keeps_markers_and_line_breaks():
+    raw = (
+        "The telescope carries four instruments:\n\n"
+        "1. NIRCam, a near-infrared camera [a].\n"
+        "2. NIRSpec, a spectrograph [b].\n"
+        "3. An instrument with no source."
+    )
+    result = verify_citations(raw, {"a", "b"})
+    assert result.text == "1. NIRCam, a near-infrared camera [a].\n2. NIRSpec, a spectrograph [b]."
+    assert [c.supported_by for c in result.claims] == [["a"], ["b"]]
+    assert result.confidence == 0.5
+
+
+def test_bulleted_list_item_with_two_sentences():
+    result = verify_citations("- First fact [a]. Unsupported aside.", {"a"})
+    assert result.text == "- First fact [a]."
