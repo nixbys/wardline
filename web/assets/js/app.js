@@ -120,6 +120,21 @@
     })[c]);
   }
 
+  // Answers cite sources by id (`[chunk_...]`). Show each as its number in the
+  // Sources list, linked to the source when it is a web page. Runs on escaped
+  // text: ids are letters, digits, `_` and `-`, which escaping leaves alone.
+  function linkCitations(escapedAnswer, sources) {
+    const index = new Map((sources || []).map((s, i) => [s.id, { n: i + 1, s }]));
+    return escapedAnswer.replace(/\[([\w-]+)\]/g, (match, id) => {
+      const hit = index.get(id);
+      if (!hit) return match;
+      const title = escapeHtml(hit.s.title || hit.s.uri || id);
+      return hit.s.uri && isWebUrl(hit.s.uri)
+        ? `<a class="cite" href="${escapeHtml(hit.s.uri)}" target="_blank" rel="noreferrer" title="${title}">[${hit.n}]</a>`
+        : `<span class="cite" title="${title}">[${hit.n}]</span>`;
+    });
+  }
+
   function relativeTime(iso) {
     const diffMs = Date.now() - new Date(iso).getTime();
     const mins = Math.round(diffMs / 60000);
@@ -610,7 +625,7 @@
             ? `<div class="banner banner--warning" style="margin-bottom:0.75rem;">Insufficient evidence in the corpus to answer this fully — treat this as partial.</div>`
             : ""
         }
-        <div class="message__text">${escapeHtml(response.answer)}</div>
+        <div class="message__text">${linkCitations(escapeHtml(response.answer), response.sources)}</div>
         <div class="message__meta-row">
           <span class="badge ${response.confidence >= 0.7 ? "badge--success" : "badge--warning"}">
             confidence ${Math.round(response.confidence * 100)}%

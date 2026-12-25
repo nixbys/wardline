@@ -317,6 +317,19 @@ body {
   line-height: 1.6;
 }
 
+.cite {
+  font-size: 0.8em;
+  vertical-align: super;
+  line-height: 0;
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+a.cite:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+}
+
 .message__meta-row {
   display: flex;
   align-items: center;

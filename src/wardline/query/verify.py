@@ -14,8 +14,16 @@ _CITATION_RE = re.compile(r"\[([\w\-]+)\]")
 # Smaller models often copy the source markup (`[source id="c1"]`, `[id="c1"]`)
 # instead of writing `[c1]`; read it as the same citation. The id is still
 # checked below.
-_SOURCE_TAG_RE = re.compile(r'\[\s*(?:source\s+)?id\s*=\s*"?([\w\-]+)"?[^\]]*\]', re.IGNORECASE)
+# Anything after the id must start with a separator, so the id and the rest
+# can't overlap, and it stops at the next `[`: both kept matching linear on
+# unclosed tags (`[id=----`, or many `[id=- ` in a row).
+_SOURCE_TAG_RE = re.compile(
+    r'\[\s*(?:source\s+)?id\s*=\s*"?([\w\-]+)"?(?:[\s,;][^\[\]]*)?\]', re.IGNORECASE
+)
 _LEADING_CITATIONS_RE = re.compile(r"(?:\s*\[[\w\-]+\])+")
+# A list item's marker ("1. ", "- ", "* "), kept with the item instead of being
+# read as a sentence of its own.
+_LIST_MARKER_RE = re.compile(r"^\s*(?:\d{1,3}[.)]|[-*\u2022])\s+")
 
 
 def _split_sentences(text: str) -> list[str]:
@@ -51,23 +59,33 @@ def verify_citations(raw_answer: str, valid_source_ids: set[str]) -> VerifiedAns
     if not raw_answer.strip():
         return VerifiedAnswer(text="", insufficient_evidence=True)
 
-    sentences = _split_sentences(_SOURCE_TAG_RE.sub(r"[\1]", raw_answer))
-    kept_sentences: list[str] = []
+    # Checked line by line, so a numbered or bulleted list keeps its markers
+    # and line breaks. An uncited sentence is still dropped wherever it is.
+    total = 0
+    kept_lines: list[str] = []
     claims: list[Claim] = []
 
-    for sentence in sentences:
-        cited_ids = [cid for cid in _CITATION_RE.findall(sentence) if cid in valid_source_ids]
-        if not cited_ids:
-            continue
-        kept_sentences.append(sentence)
-        claims.append(Claim(id=f"c{len(claims) + 1}", text=sentence, supported_by=cited_ids))
+    for line in _SOURCE_TAG_RE.sub(r"[\1]", raw_answer).splitlines():
+        marker = _LIST_MARKER_RE.match(line)
+        prefix = marker.group(0).strip() + " " if marker else ""
+        sentences = _split_sentences(line[marker.end() :] if marker else line)
+        total += len(sentences)
+        kept: list[str] = []
+        for sentence in sentences:
+            cited_ids = [cid for cid in _CITATION_RE.findall(sentence) if cid in valid_source_ids]
+            if not cited_ids:
+                continue
+            kept.append(sentence)
+            claims.append(Claim(id=f"c{len(claims) + 1}", text=sentence, supported_by=cited_ids))
+        if kept:
+            kept_lines.append(prefix + " ".join(kept))
 
-    if not kept_sentences:
+    if not kept_lines:
         return VerifiedAnswer(text="", insufficient_evidence=True)
 
-    confidence = len(kept_sentences) / len(sentences) if sentences else 0.0
+    confidence = len(claims) / total if total else 0.0
     return VerifiedAnswer(
-        text=" ".join(kept_sentences),
+        text="\n".join(kept_lines),
         claims=claims,
         confidence=confidence,
         insufficient_evidence=False,
