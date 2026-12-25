@@ -35,6 +35,7 @@ releases, so entries are grouped by date instead of version number.
 - The Wardline mark and a social preview image in `brand/`; the README shows the mark.
 
 ### Changed
+- **The web pages and the Live Globe show the Wardline mark** in place of a placeholder cube, and use it as the tab icon. The mark keeps its ink tile in light and dark themes, as `brand/README.md` asks.
 - **Licence is now AGPL-3.0-or-later** (was Apache-2.0). Self-hosting and changing Wardline stay free; anyone who runs a changed version as a service for other people must offer them its source. Versions up to 0.1.0 stay available under Apache-2.0. Reasons and the dependency compatibility table: `docs/LICENSING.md`.
 - **Dependency licences are checked in CI**: `scripts/check_licenses.py` fails the build when an installed package's licence can't be combined with AGPL-3.0, and a scheduled workflow opens a licence review issue each January.
 - **Default model `claude-opus-5-5`** (was `claude-opus-4-8`). Each call now allows 16,000 output tokens, since current models think on every request and that thinking counts toward the limit; at 1,024, query planning and agent steps could stop mid-JSON. `LLM_EFFORT=auto` asks for low effort when planning and high for answers; set a level to use it everywhere, or leave it empty for models without effort support. Models that support it fall back to another model by refusal category instead of stopping. A deployment that sets `LLM_MODEL` keeps its model.
