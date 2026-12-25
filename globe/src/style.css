@@ -168,15 +168,19 @@ body {
 }
 
 .hud__history-period {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.3rem 0.4rem;
   font-size: 0.75rem;
 }
 
+/* The period name sits on its own row so both dates fit the panel. */
+.hud__history-period > span {
+  grid-column: 1 / -1;
+}
+
 .hud__history-period .hud__date {
-  width: auto;
-  flex: 1;
+  min-width: 0;
 }
 
 .hud__attribution {

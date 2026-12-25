@@ -64,6 +64,8 @@ export class AircraftLayer {
             fillColor: Cesium.Color.WHITE,
             showBackground: true,
             backgroundColor: Cesium.Color.BLACK.withAlpha(0.5),
+            // Callsigns only once zoomed in; from orbit they pile into an unreadable block.
+            distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2_000_000),
           },
           description: `ICAO24 ${icao24}${callsign ? ` — ${callsign.trim()}` : ""}`,
         });

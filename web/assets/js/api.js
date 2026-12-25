@@ -7,18 +7,23 @@
  */
 (function () {
   const CONFIG_KEY = "wardline-api-config";
+  // Served beside the API (one origin, behind the stack's reverse proxy), the
+  // page's own origin is the API. Opened straight from disk, assume a local API.
+  const DEFAULT_BASE_URL = location.protocol.startsWith("http")
+    ? location.origin
+    : "http://localhost:8000";
 
   function getConfig() {
     try {
       const raw = localStorage.getItem(CONFIG_KEY);
-      if (!raw) return { baseUrl: "http://localhost:8000", apiKey: "" };
+      if (!raw) return { baseUrl: DEFAULT_BASE_URL, apiKey: "" };
       const parsed = JSON.parse(raw);
       return {
-        baseUrl: parsed.baseUrl || "http://localhost:8000",
+        baseUrl: parsed.baseUrl || DEFAULT_BASE_URL,
         apiKey: parsed.apiKey || "",
       };
     } catch {
-      return { baseUrl: "http://localhost:8000", apiKey: "" };
+      return { baseUrl: DEFAULT_BASE_URL, apiKey: "" };
     }
   }
 
@@ -94,6 +99,7 @@
   }
 
   const WardlineApi = {
+    defaultBaseUrl: DEFAULT_BASE_URL,
     getConfig,
     setConfig,
     isConfigured,

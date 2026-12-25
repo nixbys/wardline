@@ -345,7 +345,7 @@
 
   els.saveSettingsBtn.addEventListener("click", () => {
     WardlineApi.setConfig({
-      baseUrl: els.baseUrlInput.value.trim() || "http://localhost:8000",
+      baseUrl: els.baseUrlInput.value.trim() || WardlineApi.defaultBaseUrl,
       apiKey: els.apiKeyInput.value.trim(),
     });
     toast("Settings saved.", "success");
@@ -356,7 +356,7 @@
 
   els.testConnBtn.addEventListener("click", async () => {
     WardlineApi.setConfig({
-      baseUrl: els.baseUrlInput.value.trim() || "http://localhost:8000",
+      baseUrl: els.baseUrlInput.value.trim() || WardlineApi.defaultBaseUrl,
       apiKey: els.apiKeyInput.value.trim(),
     });
     els.settingsStatus.hidden = false;
