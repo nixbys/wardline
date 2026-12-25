@@ -1,6 +1,6 @@
 """On-demand trigger for the Iceberg analytical export
 (storage/iceberg_export.py) -- the noted upgrade path from "plain
-Postgres tables + MinIO for raw bytes only" for time-travel/schema-
+Postgres tables + object storage for raw bytes only" for time-travel/schema-
 evolution-capable analytics over the audit log. Admin-only: this is an
 operational/analytics action, not something every authorized user needs.
 

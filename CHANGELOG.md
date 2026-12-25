@@ -6,6 +6,9 @@ releases, so entries are grouped by date instead of version number.
 
 ## [Unreleased]
 
+### Fixed
+- **First run works again**: MinIO's free `minio/minio` and `minio/mc` images were removed from Docker Hub and Quay in September 2026, so `docker compose up` failed on a fresh machine. The object store is now SeaweedFS (`chrislusf/seaweedfs:4.59`, Apache-2.0), which creates the bucket and key itself, so the `minio-init` service is gone. `S3_ENDPOINT_URL` is now `http://seaweedfs:8333` and the host port `S3_HOST_PORT` (default 8333). Backups copy objects with `wardline.cli blob-backup`/`blob-restore` instead of `mc mirror`; `restore.sh` still reads the `minio/` folder of an older backup. To move existing objects: run the old `scripts/backup.sh` before pulling this change (it needs the MinIO images still in your local cache), then `scripts/restore.sh` with that backup afterwards.
+
 ### Added
 - The Wardline mark and a social preview image in `brand/`; the README shows the mark.
 

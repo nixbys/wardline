@@ -1,10 +1,10 @@
 """Real Iceberg tables over the existing object store -- the noted upgrade
-path from "plain Postgres tables + MinIO for raw bytes only" for analytics
+path from "plain Postgres tables + object storage for raw bytes only" for analytics
 needing time-travel/schema evolution (see the README's scope-reductions
 table). No new infrastructure: the catalog reuses this app's own Postgres
 (pyiceberg's `SqlCatalog` against any SQLAlchemy URL), and the warehouse
 reuses whichever `blob_backend` is already configured -- the local
-filesystem by default, the same MinIO/S3 bucket the bronze tier already
+filesystem by default, the same S3 bucket the bronze tier already
 uses when `BLOB_BACKEND=s3`.
 
 Mirrors `audit_events` -- this app's own append-only, immutable table

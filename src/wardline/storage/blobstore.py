@@ -1,6 +1,6 @@
 """Bronze-tier object storage (report 4.3): exact bytes as fetched, immutable,
 provenance-tagged. Two implementations behind one protocol so tests run
-without any infra and production runs against MinIO/S3 with no code change.
+without any infra and production runs against SeaweedFS/S3 with no code change.
 """
 
 from __future__ import annotations
@@ -45,7 +45,7 @@ class LocalFSBlobStore:
 
 
 class S3BlobStore:
-    """S3-API store — points at MinIO by default (docker-compose), or real AWS
+    """S3-API store: points at SeaweedFS by default (docker-compose), or real AWS
     S3 in a true production deployment with no code change, just env vars."""
 
     def __init__(self):
@@ -74,6 +74,37 @@ class S3BlobStore:
             Key=f"{key}.provenance.json",
             Body=json.dumps(obj, default=str).encode("utf-8"),
         )
+
+
+def _safe_key_path(root: Path, key: str) -> Path:
+    """Map an object key to a path under root, refusing keys that would escape it."""
+    path = (root / key).resolve()
+    if path != root.resolve() and root.resolve() not in path.parents:
+        raise ValueError(f"object key escapes the backup directory: {key!r}")
+    return path
+
+
+def export_bucket(client, bucket: str, dest: str | Path) -> int:
+    """Copy every object in bucket to files under dest (key = relative path). Returns the count."""
+    root = Path(dest)
+    count = 0
+    for page in client.get_paginator("list_objects_v2").paginate(Bucket=bucket):
+        for obj in page.get("Contents", []):
+            path = _safe_key_path(root, obj["Key"])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            client.download_file(bucket, obj["Key"], str(path))
+            count += 1
+    return count
+
+
+def import_bucket(client, bucket: str, src: str | Path) -> int:
+    """Upload every file under src to bucket, using its relative path as the key. Returns the count."""
+    root = Path(src)
+    count = 0
+    for path in sorted(p for p in root.rglob("*") if p.is_file()):
+        client.upload_file(str(path), bucket, path.relative_to(root).as_posix())
+        count += 1
+    return count
 
 
 def get_blob_store() -> BlobStore:

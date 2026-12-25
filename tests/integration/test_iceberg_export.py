@@ -1,5 +1,5 @@
 """Integration test for storage/iceberg_export.py -- the noted Iceberg
-upgrade path from "plain Postgres tables + MinIO for raw bytes only" (see
+upgrade path from "plain Postgres tables + object storage for raw bytes only" (see
 the README's scope-reductions table). Runs against a real Postgres (both
 as the source of `audit_events` rows and, via pyiceberg's SqlCatalog, as
 the Iceberg catalog itself) and a real local-filesystem Iceberg warehouse

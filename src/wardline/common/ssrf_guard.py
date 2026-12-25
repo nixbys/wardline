@@ -8,7 +8,7 @@ Without this, an `analyst`-role caller (not just `admin` -- `web_crawler`
 carries `requires_engagement = False`, unlike the dual-use connectors in
 `nmap_scan.py`/`threat_intel.py`) could point `seeds` at a cloud metadata
 endpoint (`169.254.169.254`) or an internal-only compose service
-(`minio`/`neo4j`/`opensearch`) reachable from the worker container, and have
+(`seaweedfs`/`neo4j`/`opensearch`) reachable from the worker container, and have
 the response ingested and later readable back out through the ordinary
 query/retrieval path.
 """
