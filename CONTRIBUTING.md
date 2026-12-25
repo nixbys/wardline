@@ -24,7 +24,7 @@ docker compose -f docker/docker-compose.yml run --rm api python -m pytest tests/
 ```
 
 Unit tests are pure-logic (schemas, chunking, fusion math, entity-resolution scoring, RBAC/ABAC,
-engagement scoping, citation verification) and don't require live Postgres/Neo4j/MinIO connections
+engagement scoping, citation verification) and don't require live Postgres/Neo4j/SeaweedFS connections
 — only the `docker compose run` plumbing does, since the `api` service's compose dependency graph
 waits on those being healthy first.
 

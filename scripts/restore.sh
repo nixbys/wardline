@@ -10,7 +10,7 @@ fi
 IN="$(cd "$1" && pwd)"
 COMPOSE="docker compose -f docker/docker-compose.yml"
 
-read -r -p "This overwrites the current Postgres/Neo4j/MinIO data with the backup at ${IN}. Type 'yes' to continue: " CONFIRM
+read -r -p "This overwrites the current Postgres/Neo4j/object store data with the backup at ${IN}. Type 'yes' to continue: " CONFIRM
 [ "$CONFIRM" = "yes" ] || { echo "Aborted."; exit 1; }
 
 echo "==> Postgres"
@@ -24,11 +24,11 @@ $COMPOSE run --rm --entrypoint /bin/bash neo4j -c \
   "mkdir -p /data/dumps && cp /data/dumps/neo4j.dump /tmp/ 2>/dev/null; neo4j-admin database load neo4j --from-path=/data/dumps --overwrite-destination=true"
 $COMPOSE start neo4j
 
-echo "==> MinIO"
-$COMPOSE run --rm -v "${IN}/minio:/backup" --entrypoint /bin/sh minio-init -c "
-  mc alias set restore-target http://minio:9000 ${S3_ACCESS_KEY:-wardline} ${S3_SECRET_KEY:-wardline-dev-secret} &&
-  mc mirror /backup restore-target/${S3_BUCKET:-wardline-bronze}
-"
+echo "==> Object store"
+# Backups made before the move to SeaweedFS keep their objects in minio/ (written by mc mirror).
+OBJ="${IN}/objects"; [ -d "$OBJ" ] || OBJ="${IN}/minio"
+$COMPOSE run --rm --no-deps -v "${OBJ}:/backup:ro" api \
+  python -m wardline.cli blob-restore /backup
 
 echo "==> Done. Restart api/worker so any in-memory caches pick up the restored state:"
 echo "    docker compose -f docker/docker-compose.yml restart api worker"

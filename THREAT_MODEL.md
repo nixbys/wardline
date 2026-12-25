@@ -8,7 +8,7 @@ Frameworks used, with pinned editions: STRIDE for the per-boundary threats, the 
 
 | Asset | Where it lives |
 |---|---|
-| Documents and chunks (the corpus) | Postgres, raw bytes in MinIO/S3 (`storage/models/documents.py`, `storage/models/chunks.py`, `storage/blobstore.py`) |
+| Documents and chunks (the corpus) | Postgres, raw bytes in SeaweedFS/S3 (`storage/models/documents.py`, `storage/models/chunks.py`, `storage/blobstore.py`) |
 | Knowledge graph: entities and edges | Postgres and Neo4j (`storage/models/entities.py`, `storage/models/edges.py`, `graph/repository.py`) |
 | Audit log | Postgres `audit_events`, append-only (`governance/audit.py`, `migrations/versions/0001_initial_schema.py`) and the signed Iceberg export (`storage/iceberg_export.py`, `storage/iceberg_signing.py`) |
 | Credentials: API keys, passwords, MFA secrets, single-use tokens | Postgres, hashed with argon2 and a server-side pepper (`common/security.py`, `governance/accounts.py`, `governance/mfa.py`) |

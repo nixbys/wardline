@@ -78,7 +78,7 @@ class Settings(BaseSettings):
     neo4j_user: str = "neo4j"
     neo4j_password: str = "wardline-dev-password"
 
-    # --- Object store / bronze tier (S3-compatible, MinIO by default) ---
+    # --- Object store / bronze tier (S3-compatible, SeaweedFS by default) ---
     blob_backend: str = "local"  # "local" | "s3"
     blob_local_root: str = "./data/bronze"
     s3_endpoint_url: str = "http://localhost:9000"

@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# Backs up Postgres, Neo4j, and MinIO into ./backups/<timestamp>/.
+# Backs up Postgres, Neo4j, and the object store into ./backups/<timestamp>/.
 #
 # Neo4j 5 Community Edition only supports offline dumps (no hot backup —
 # that's an Enterprise Edition feature), so this briefly stops the neo4j
-# container around its dump. Postgres and MinIO backups are online (no
+# container around its dump. Postgres and object store backups are online (no
 # downtime). Run from the repo root.
 set -euo pipefail
 
 COMPOSE="docker compose -f docker/docker-compose.yml"
 STAMP=$(date -u +%Y%m%dT%H%M%SZ)
 OUT="$(pwd)/backups/${STAMP}"
-mkdir -p "${OUT}/minio"
+mkdir -p "${OUT}/objects"
 
 echo "==> Postgres (pg_dump, online)"
 $COMPOSE exec -T postgres pg_dump -U "${POSTGRES_USER:-wardline}" -d "${POSTGRES_DB:-wardline}" \
@@ -27,11 +27,10 @@ $COMPOSE start neo4j
 $COMPOSE exec -T neo4j test -f /data/dumps/neo4j.dump  # wait-ish: fails fast if the dump didn't land
 $COMPOSE cp neo4j:/data/dumps/neo4j.dump "${OUT}/neo4j.dump"
 
-echo "==> MinIO (mc mirror, online)"
-$COMPOSE run --rm -v "${OUT}/minio:/backup" --entrypoint /bin/sh minio-init -c "
-  mc alias set backup-source http://minio:9000 ${S3_ACCESS_KEY:-wardline} ${S3_SECRET_KEY:-wardline-dev-secret} &&
-  mc mirror backup-source/${S3_BUCKET:-wardline-bronze} /backup
-"
+echo "==> Object store (online)"
+# Runs as root so it can write to the host directory; it only reads the bucket.
+$COMPOSE run --rm --no-deps --user root -v "${OUT}/objects:/backup" api \
+  python -m wardline.cli blob-backup /backup
 
 echo "==> Done: ${OUT}"
 echo "    Copy this directory off-host (S3, another machine, etc) — a backup"
