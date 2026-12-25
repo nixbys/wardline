@@ -13,9 +13,18 @@ from sentence_transformers import SentenceTransformer
 from wardline.common.config import get_settings
 
 
+def load_local_first(model_class, name: str):
+    """Load a model from the local cache without contacting Hugging Face;
+    download it only when it isn't cached yet (the first run)."""
+    try:
+        return model_class(name, local_files_only=True)
+    except OSError:
+        return model_class(name)
+
+
 @lru_cache
 def _model() -> SentenceTransformer:
-    return SentenceTransformer(get_settings().embedding_model)
+    return load_local_first(SentenceTransformer, get_settings().embedding_model)
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:

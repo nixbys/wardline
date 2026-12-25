@@ -28,7 +28,8 @@ ENV PYTHONUNBUFFERED=1 \
 # app writes here at runtime (local blob store fallback, HF model cache for
 # sentence-transformers/cross-encoder, which download lazily on first use).
 RUN useradd --create-home --home-dir /home/wardline --shell /usr/sbin/nologin wardline \
-    && chown -R wardline:wardline /app
+    && mkdir -p /home/wardline/.cache/huggingface \
+    && chown -R wardline:wardline /app /home/wardline/.cache
 USER wardline
 
 EXPOSE 8000

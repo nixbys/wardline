@@ -13,6 +13,7 @@ Wardline is a research platform for lawful open-source intelligence. It answers 
 - An agentic research mode that can compare evidence across two time periods
 - Governance: roles, attribute-based access, an admin kill switch and an append-only audit log enforced by Postgres
 - Engagement-gated connectors for authorized security assessments (Shodan, nmap, SpiderFoot)
+- Private by design: runs on your machine, works with no model or a local one, and [documents what it sends out](docs/guide.md#keeping-research-private)
 - Free and open source: self-serve accounts with every feature, an admin [Ops Console](docs/guide.md#ops-console) and a public [Live Globe](docs/guide.md#live-globe)
 
 ## See it work

@@ -9,15 +9,18 @@ from functools import lru_cache
 from sentence_transformers import CrossEncoder
 
 from wardline.common.config import get_settings
+from wardline.retrieval.embeddings import load_local_first
 from wardline.retrieval.fusion import FusedResult
 
 
 @lru_cache
 def _model() -> CrossEncoder:
-    return CrossEncoder(get_settings().reranker_model)
+    return load_local_first(CrossEncoder, get_settings().reranker_model)
 
 
-def rerank(query: str, candidates: list[FusedResult], top_n: int | None = None) -> list[FusedResult]:
+def rerank(
+    query: str, candidates: list[FusedResult], top_n: int | None = None
+) -> list[FusedResult]:
     if not candidates:
         return []
     top_n = top_n or get_settings().rerank_top_n
