@@ -15,6 +15,14 @@ Wardline is a research platform for lawful open-source intelligence. It answers 
 - Engagement-gated connectors for authorized security assessments (Shodan, nmap, SpiderFoot)
 - Free and open source: self-serve accounts with every feature, an admin [Ops Console](docs/guide.md#ops-console) and a public [Live Globe](docs/guide.md#live-globe)
 
+## See it work
+
+![Asking "Who founded Airbnb?" in the research console: a cited answer, its two Wikipedia sources, then the query in the Ops Console audit log](docs/demo.gif)
+
+A fresh install with no model key, after ingesting the Wikipedia pages for Airbnb and Brian Chesky. The answer is built from whole source sentences, each cited; opening the sources shows their licence and link; the Ops Console audit log records the query. Asked something those pages don't cover ("What is the boiling point of mercury?"), it says the sources don't answer it rather than guessing.
+
+Source text: [Airbnb](https://en.wikipedia.org/wiki/Airbnb) and [Brian Chesky](https://en.wikipedia.org/wiki/Brian_Chesky), Wikipedia, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
 ## What this is not
 
 Wardline does **not** intercept private communications, access systems without authorization, or do anything resembling mass surveillance. Those are crimes almost everywhere, and they are out of scope by design, not features left for later. Connectors that look up a specific target (exposure search, network scans) run only inside an active, target-scoped engagement; see [Authorized pentesting connectors](docs/guide.md#authorized-pentesting-connectors).

@@ -29,6 +29,7 @@ releases, so entries are grouped by date instead of version number.
 
 ### Added
 - **Local models** (#83): `LLM_PROVIDER=openai-compatible` with `LLM_BASE_URL` sends synthesis to a model server on your own machine (Ollama, llama.cpp, Llamafile, Kobold.cpp), so questions and sources never leave it. Uses `httpx`, already a dependency. See the guide's Local models section, including the context-length setting.
+- A "See it work" section in the README with a short recording of a cited answer and the audit log (#62).
 - The Wardline mark and a social preview image in `brand/`; the README shows the mark.
 
 ### Changed
