@@ -87,3 +87,16 @@ def test_numbered_list_keeps_markers_and_line_breaks():
 def test_bulleted_list_item_with_two_sentences():
     result = verify_citations("- First fact [a]. Unsupported aside.", {"a"})
     assert result.text == "- First fact [a]."
+
+
+def test_source_tag_with_attributes_still_counts():
+    result = verify_citations('A fact [source id="a" title="x"]. Another [id=b, p. 2].', {"a", "b"})
+    assert [c.supported_by for c in result.claims] == [["a"], ["b"]]
+
+
+def test_unclosed_source_tag_is_fast():
+    import time
+
+    start = time.monotonic()
+    verify_citations("[id=" + "--" * 20000, {"a"})
+    assert time.monotonic() - start < 1
