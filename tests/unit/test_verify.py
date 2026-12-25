@@ -99,4 +99,5 @@ def test_unclosed_source_tag_is_fast():
 
     start = time.monotonic()
     verify_citations("[id=" + "--" * 20000, {"a"})
+    verify_citations("[id=-\t" * 20000, {"a"})
     assert time.monotonic() - start < 1

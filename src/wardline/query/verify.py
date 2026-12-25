@@ -15,9 +15,10 @@ _CITATION_RE = re.compile(r"\[([\w\-]+)\]")
 # instead of writing `[c1]`; read it as the same citation. The id is still
 # checked below.
 # Anything after the id must start with a separator, so the id and the rest
-# can't overlap (an overlap made matching slow on long `[id=----` runs).
+# can't overlap, and it stops at the next `[`: both kept matching linear on
+# unclosed tags (`[id=----`, or many `[id=- ` in a row).
 _SOURCE_TAG_RE = re.compile(
-    r'\[\s*(?:source\s+)?id\s*=\s*"?([\w\-]+)"?(?:[\s,;][^\]]*)?\]', re.IGNORECASE
+    r'\[\s*(?:source\s+)?id\s*=\s*"?([\w\-]+)"?(?:[\s,;][^\[\]]*)?\]', re.IGNORECASE
 )
 _LEADING_CITATIONS_RE = re.compile(r"(?:\s*\[[\w\-]+\])+")
 # A list item's marker ("1. ", "- ", "* "), kept with the item instead of being
