@@ -7,6 +7,7 @@ releases, so entries are grouped by date instead of version number.
 ## [Unreleased]
 
 ### Fixed
+- **Models are not downloaded again on every start**: the embedding and reranker models (about 220 MB) lived in the container's home folder, so recreating the `api` or `worker` container fetched them from Hugging Face again, and every start checked for updates. They now live in a `model_cache` volume, and a cached model loads without contacting Hugging Face. Rebuild the images (`docker compose build`) so the cache folder belongs to the app user.
 - **The Live Globe loads**: a build put Cesium's files under `dist/globe/cesium/` while the page asked for `/globe/cesium/`, so the globe stayed blank with "Cesium is not defined". The unmaintained `vite-plugin-cesium` (no release since August 2024) is replaced by a few lines in `vite.config.js` that copy Cesium's runtime files to `dist/cesium/`.
 - **The Live Globe and the console reach the API without setup**: both defaulted to `http://localhost:8000`, so behind the reverse proxy (one origin, port 8080) they showed "Unreachable" until the base URL was changed by hand. They now default to the page's own origin; `npm run dev` and pages opened from disk still use `http://localhost:8000`. A base URL saved in Settings still wins: clear the field to use the new default.
 - **Live Globe readability**: the page is dark only, but in light system mode it took light text colours, which were unreadable on the globe. Aircraft callsigns now appear only when zoomed in, rather than piling up from orbit.
@@ -30,6 +31,7 @@ releases, so entries are grouped by date instead of version number.
 ### Added
 - **Local models** (#83): `LLM_PROVIDER=openai-compatible` with `LLM_BASE_URL` sends synthesis to a model server on your own machine (Ollama, llama.cpp, Llamafile, Kobold.cpp), so questions and sources never leave it. Uses `httpx`, already a dependency. See the guide's Local models section, including the context-length setting.
 - A "See it work" section in the README with a short recording of a cited answer and the audit log (#62).
+- A "Keeping research private" section in the guide: what leaves the machine and when, routing connector fetches through a proxy or Tor (`HTTPS_PROXY`, already honoured), disk encryption, and why the organization audit log stays readable.
 - The Wardline mark and a social preview image in `brand/`; the README shows the mark.
 
 ### Changed

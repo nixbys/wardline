@@ -226,6 +226,25 @@ This is deliberately a slice of what the upstream project does, not a full port.
 
 **History comparison**: `GET /v1/globe/history?connector=usgs_earthquakes&start=&end=` reads ingested events directly (no query pipeline involved — this is "events in a box," not a cited answer) and the globe UI renders two chosen periods as two colored point sets side by side. Hard-allowlisted to `usgs_earthquakes`/`nasa_firms` only — the live proxy layers (flights/vessels/satellites/traffic) have no persisted history to compare at all, and the `documents` table this reads from also holds `internal-only` engagement-gated content this public, unauthenticated route must never expose.
 
+## Keeping research private
+
+Wardline runs on your machine, so the question is what it sends out. By default:
+
+| Leaves the machine | When | To keep it in |
+|---|---|---|
+| Questions and source text | Only with `LLM_PROVIDER=anthropic` | Use a [local model](#local-models), or keyless mode |
+| What you research (the pages fetched, from your IP address) | Every connector run | Route fetches through a proxy, below |
+| Live Globe position requests | While someone views `/globe/` | Don't serve `globe/` |
+| Embedding and reranker model downloads (Hugging Face) | First run only; the models live in the `model_cache` volume after that | Nothing to do |
+
+Nothing is sent for telemetry: traces print to the console unless you set `OTEL_EXPORTER_OTLP_ENDPOINT`.
+
+**Route fetches through a proxy.** Every connector uses `httpx`, which honours the standard proxy variables. Set `HTTPS_PROXY` (and `HTTP_PROXY`) in `.env` and fetches go through it. For Tor, run Tor with `HTTPTunnelPort 9080` and set `HTTPS_PROXY=http://<tor-host>:9080`; the proxy resolves the hostnames, so the sites you fetch don't appear in your DNS queries either. One exception: the web crawler connector (`web_crawler`) looks up each URL's address locally before fetching, to refuse private network addresses, so those hostnames still reach your DNS resolver. Some sites rate-limit or block Tor exit addresses.
+
+**Encrypt the disk.** Ingested documents, chunks, the knowledge graph and raw objects are stored unencrypted inside Postgres, Neo4j and SeaweedFS, as search needs to read them. Use full-disk encryption on the host (LUKS on Linux, FileVault, BitLocker) and keep backups on an encrypted drive. A solo user's query history is also encrypted under their own key (see [Production readiness](#production-readiness)).
+
+**The organization audit log is readable by admins on purpose.** In an organization, every query is logged in plain text so admins can review use. That accountability is the point of an organization, and the opposite trade-off from a no-logs service. Run as a solo user if you need your questions unreadable at rest.
+
 ## Self-serve accounts
 
 Two identity paths coexist, for two different kinds of caller: an admin still mints CLI/API keys directly (`create-admin-user`, `POST /v1/admin/users`) for scripts and service accounts, while a real person gets a password + optional MFA through `POST /v1/auth/*` (`src/wardline/governance/accounts.py`) — signing up, verifying email, logging in, resetting a forgotten password, and enabling TOTP two-factor with backup recovery codes. `web/login.html` is the UI for this; `web/app.html`'s "Sign in" prompt links to it.

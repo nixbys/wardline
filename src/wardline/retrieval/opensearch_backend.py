@@ -90,7 +90,9 @@ def lexical_search_opensearch(
     if filters.get("published_after"):
         published_after = filters["published_after"]
         published_after = (
-            published_after.isoformat() if hasattr(published_after, "isoformat") else published_after
+            published_after.isoformat()
+            if hasattr(published_after, "isoformat")
+            else published_after
         )
         filter_clauses.append({"range": {"published_at": {"gte": published_after}}})
     if filters.get("published_before"):
@@ -98,7 +100,9 @@ def lexical_search_opensearch(
         # "lt", not "lte", so adjacent periods don't double-count a boundary day.
         published_before = filters["published_before"]
         published_before = (
-            published_before.isoformat() if hasattr(published_before, "isoformat") else published_before
+            published_before.isoformat()
+            if hasattr(published_before, "isoformat")
+            else published_before
         )
         filter_clauses.append({"range": {"published_at": {"lt": published_before}}})
 
