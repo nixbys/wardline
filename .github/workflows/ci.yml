@@ -86,6 +86,8 @@ jobs:
           pip install --require-hashes -r requirements-lock.txt
           pip install --no-deps -e .
           python -m spacy download en_core_web_sm
+      - name: Check dependency licences
+        run: python scripts/check_licenses.py
       - name: Run migrations
         env:
           POSTGRES_HOST: localhost

@@ -3,7 +3,7 @@
 # Wardline
 
 [![CI](https://github.com/nixbys/wardline/actions/workflows/ci.yml/badge.svg)](https://github.com/nixbys/wardline/actions/workflows/ci.yml)
-[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/License-AGPL--3.0--or--later-blue.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](pyproject.toml)
 [![Contributions welcome](https://img.shields.io/badge/contributions-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
@@ -96,4 +96,4 @@ Building the *literal* fictional device this project translates from would mean 
 
 Contributions are welcome: connectors, governance primitives, fixes and docs. See [CONTRIBUTING.md](CONTRIBUTING.md) for the dev setup and checks, and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
-Licensed under [Apache 2.0](LICENSE), which includes a patent grant. Third-party credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Licensed under the [GNU Affero General Public License v3.0 or later](LICENSE). You can use, change and self-host Wardline freely; if you run a changed version as a service for other people, you must offer them its source. Versions up to 0.1.0 were released under Apache-2.0 and stay available under it. Why this licence, and how dependencies are checked against it: [docs/LICENSING.md](docs/LICENSING.md). Third-party credits are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
