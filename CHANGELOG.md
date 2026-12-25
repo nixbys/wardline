@@ -9,6 +9,18 @@ releases, so entries are grouped by date instead of version number.
 ### Fixed
 - **Keyless answers answer the question** (#79): without an LLM key, answers were the first 220 characters of each top source, cut mid-sentence, and citation checking kept only the last fragment of each, so "Who founded Airbnb?" returned infobox rows and pieces such as `"Why did Airbnb`. Keyless answers now use up to three whole source sentences that match the question's key words best, each cited, skipping table rows, reference-list entries, quoted titles and footnote markers. When nothing matches, the answer is marked as insufficient evidence instead.
 - **First run works again**: MinIO's free `minio/minio` and `minio/mc` images were removed from Docker Hub and Quay in September 2026, so `docker compose up` failed on a fresh machine. The object store is now SeaweedFS (`chrislusf/seaweedfs:4.59`, Apache-2.0), which creates the bucket and key itself, so the `minio-init` service is gone. `S3_ENDPOINT_URL` is now `http://seaweedfs:8333` and the host port `S3_HOST_PORT` (default 8333). Backups copy objects with `wardline.cli blob-backup`/`blob-restore` instead of `mc mirror`; `restore.sh` still reads the `minio/` folder of an older backup. To move existing objects: run the old `scripts/backup.sh` before pulling this change (it needs the MinIO images still in your local cache), then `scripts/restore.sh` with that backup afterwards.
+- **Web UI audit**: every page checked at phone, tablet and desktop widths in light and dark mode.
+  - Faint text (hints, table headers, footer links) now meets WCAG AA contrast, as does the green confidence badge.
+  - Link buttons are no longer underlined.
+  - The landing nav no longer wraps or scrolls sideways at tablet widths; its button reads "Open console".
+  - The app and Ops sidebars show the styled logo.
+  - The dark-mode connection button lost the browser's grey box that cut its label short.
+  - The donate form has even spacing and full-width amount buttons.
+  - Login, Ops and Donate each have a main heading.
+  - Nav and footer links are at least 24px tall.
+  - The stats row and the closing call-to-action line up with the page.
+- **The landing page no longer offers a hosted service**, which does not exist. The deployment section now covers self-hosting and the optional model host.
+- **Donations name who is paid**: "Support Wardline" implied the money reached the project, but it goes to whoever runs the instance (their Stripe account). The link and page now read "Support this instance" and say so.
 
 ### Added
 - The Wardline mark and a social preview image in `brand/`; the README shows the mark.

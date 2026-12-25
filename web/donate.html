@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Support Wardline</title>
+    <title>Support this instance · Wardline</title>
     <meta
       name="description"
       content="Wardline is free to use. If it's useful to you, a one-time donation helps keep it that way."
@@ -43,18 +43,18 @@
 
     <main class="section">
       <div class="section__head">
-        <h2>Support Wardline</h2>
+        <h1>Support this instance</h1>
         <p>
-          Wardline is free to use and open source, and stays that way. If it's useful to
-          you, a one-time contribution helps cover the cost of running it — no account, no
-          subscription, no strings attached.
+          A one-time contribution goes to whoever runs this server, to help cover what it
+          costs them. It unlocks nothing: every feature is free for everyone. No account
+          needed.
         </p>
       </div>
 
-      <div class="card card--pad" style="max-width:420px; margin:0 auto;">
+      <div class="card card--pad donate-form">
         <div class="field">
-          <label class="field__label">Amount</label>
-          <div class="plan-grid" id="amountGrid" style="grid-template-columns:repeat(4, 1fr); gap:0.5rem;">
+          <p class="field__label" id="amountLabel">Amount</p>
+          <div class="amount-grid" id="amountGrid" role="group" aria-labelledby="amountLabel">
             <button class="btn btn--secondary" type="button" data-amount="5">$5</button>
             <button class="btn btn--secondary" type="button" data-amount="10">$10</button>
             <button class="btn btn--secondary" type="button" data-amount="25">$25</button>
@@ -74,7 +74,7 @@
 
         <button class="btn btn--primary btn--block" id="donateSubmit" type="button">Donate</button>
 
-        <div class="banner" id="donateStatus" hidden style="margin-top:1rem;"></div>
+        <div class="banner" id="donateStatus" hidden></div>
       </div>
     </main>
 
