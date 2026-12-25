@@ -39,5 +39,6 @@ jobs:
           - [ ] Third-party data terms in THIRD_PARTY_NOTICES.md and globe/README.md are still current.
           - [ ] The reasons for AGPL in docs/LICENSING.md still hold: no hosted offering, outside contributions or commercial interest has changed the picture.
           - [ ] If outside contributors now exist, any future licence change needs their agreement: note it here.
+          - [ ] The decision in docs/LICENSING.md, "Before the first outside contribution" (sign-off or contributor agreement), is made and recorded, or there are still no outside contributions.
           EOF
           )"

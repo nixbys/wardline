@@ -54,6 +54,15 @@ The check covers Python packages only. Other parts to review by hand:
 
 If the check fails: read the package's real licence (its repository's LICENSE file, not only the metadata). If it's compatible, add it to `EXCEPTIONS` in the script and to the table above. If it isn't, replace the package or keep it out of the default install.
 
+## Before the first outside contribution
+
+Decide how outside contributions are licensed before merging the first one, because it can't be undone for code already merged:
+
+- **Contributions under the same licence, with a sign-off** (the [Developer Certificate of Origin](https://developercertificate.org/), `git commit -s`). Simple and familiar to contributors, but each contributor keeps their copyright, so Wardline can never be offered under other terms (for example a paid commercial licence for companies that won't accept AGPL) without every one of them agreeing.
+- **A contributor licence agreement** that lets the maintainer relicense contributed code. Keeps the option of a commercial licence or a future licence change open, but adds paperwork and puts some contributors off.
+
+Until this is decided, `CONTRIBUTING.md` says contributions are made under the project's licence.
+
 ## When to review
 
 A scheduled workflow opens a "Licence review" issue every January with a checklist. Review sooner if:
