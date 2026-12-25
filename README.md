@@ -66,7 +66,7 @@ curl -X POST http://localhost:8000/v1/query \
   -d '{"question": "Who founded Airbnb?", "mode": "auto"}'
 ```
 
-`mode` is `fast` (text only), `auto` (text and knowledge graph, the default) or `research` (a bounded multi-step agent). Without an LLM key, answers come from a deterministic extractive synthesizer; set `LLM_CLIENT_MODE=live`, `LLM_PROVIDER` and `LLM_API_KEY` in `.env` for model-written answers.
+`mode` is `fast` (text only), `auto` (text and knowledge graph, the default) or `research` (a bounded multi-step agent). Without a model, answers quote the source sentences that best match the question. For model-written answers set `LLM_CLIENT_MODE=live` in `.env`, with either a cloud key (`LLM_PROVIDER=anthropic`, `LLM_API_KEY`) or [a local model](docs/guide.md#local-models) such as Ollama, so nothing leaves your machine.
 
 ## Documentation
 

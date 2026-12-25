@@ -46,3 +46,26 @@ def test_citation_bracket_stays_with_its_own_sentence():
     assert result.claims[1].supported_by == ["chunk_2"]
     assert "First fact" in result.claims[0].text
     assert "Second fact" in result.claims[1].text
+
+
+def test_copied_source_markup_counts_as_a_citation():
+    v = verify_citations('Lanternly was founded in 2019. [source id="a"]', {"a"})
+    assert not v.insufficient_evidence
+    assert v.claims[0].supported_by == ["a"]
+    assert v.text == "Lanternly was founded in 2019. [a]"
+    assert v.confidence == 1.0
+
+
+def test_trailing_citation_after_full_stop_belongs_to_that_sentence():
+    v = verify_citations("Lanternly was founded in 2019. [a] It makes lamps. [b]", {"a", "b"})
+    assert [c.supported_by for c in v.claims] == [["a"], ["b"]]
+
+
+def test_copied_markup_with_unknown_id_is_still_dropped():
+    v = verify_citations('Lanternly was founded in 1850. [source id="zz"]', {"a"})
+    assert v.insufficient_evidence
+
+
+def test_bare_id_attribute_counts_as_a_citation():
+    v = verify_citations('Lanternly was founded in 2019 [id="chunk_a1"].', {"chunk_a1"})
+    assert v.claims[0].supported_by == ["chunk_a1"]
