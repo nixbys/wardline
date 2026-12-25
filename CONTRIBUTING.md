@@ -1,7 +1,7 @@
 # Contributing to Wardline
 
 Thanks for considering a contribution. This project takes contributions under the terms in
-[`LICENSE`](LICENSE) (Apache-2.0), and everyone participating is expected to follow
+[`LICENSE`](LICENSE) (AGPL-3.0-or-later; see [`docs/LICENSING.md`](docs/LICENSING.md)), and everyone participating is expected to follow
 [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md).
 
 ## Dev environment

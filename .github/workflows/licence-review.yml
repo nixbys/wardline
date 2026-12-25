@@ -1,0 +1,43 @@
+# Licence review reminder
+#
+# Once a year, open an issue that walks through whether AGPL-3.0-or-later
+# still fits the project (docs/LICENSING.md, "When to review"). The day-to-day
+# dependency check runs in CI; this covers what a script can't judge.
+
+name: Licence review
+
+on:
+  schedule:
+    - cron: "0 9 15 1 *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  open-review-issue:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open the review issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          year=$(date -u +%Y)
+          title="Licence review ${year}"
+          if gh issue list --state all --search "\"${title}\" in:title" --json title --jq '.[].title' | grep -qx "${title}"; then
+            echo "Issue already exists."
+            exit 0
+          fi
+          gh issue create --title "${title}" --body "$(cat <<'EOF'
+          Yearly check that AGPL-3.0-or-later still fits. Work through docs/LICENSING.md, then close this issue with a short note of what changed, or "no change".
+
+          - [ ] CI's dependency licence check passed on the latest master run, and its EXCEPTIONS list is still accurate.
+          - [ ] Any new kind of dependency added this year (model weights, datasets, a bundled binary, a new image) has a licence that can ship with AGPL code.
+          - [ ] Nothing was vendored from a project under an incompatible licence (GPL-2.0-only, SSPL, BUSL, proprietary).
+          - [ ] Third-party data terms in THIRD_PARTY_NOTICES.md and globe/README.md are still current.
+          - [ ] The reasons for AGPL in docs/LICENSING.md still hold: no hosted offering, outside contributions or commercial interest has changed the picture.
+          - [ ] If outside contributors now exist, any future licence change needs their agreement: note it here.
+          EOF
+          )"

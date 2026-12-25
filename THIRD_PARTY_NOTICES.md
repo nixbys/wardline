@@ -1,6 +1,6 @@
 # Third-party notices
 
-Wardline itself is licensed under [Apache-2.0](LICENSE). This file records
+Wardline itself is licensed under [AGPL-3.0-or-later](LICENSE). This file records
 attribution for third-party *code* this repository is inspired by or
 depends on beyond what's already declared in `pyproject.toml`/`globe/package.json`
 (ordinary open-source dependencies, not called out individually here).
