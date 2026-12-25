@@ -4,7 +4,11 @@
  * by design -- these endpoints are public/rate-limited, not bearer-token
  * gated, matching the rest of this page's "no login" access model.
  */
-const API_BASE = (import.meta.env.VITE_WARDLINE_API_BASE || "http://localhost:8000").replace(/\/$/, "");
+// A build is served beside the API (same origin, see README.md), so it calls
+// relative URLs; `npm run dev` talks to a local API on port 8000.
+const API_BASE = (
+  import.meta.env.VITE_WARDLINE_API_BASE || (import.meta.env.DEV ? "http://localhost:8000" : "")
+).replace(/\/$/, "");
 
 class GlobeApiError extends Error {
   constructor(message, status) {
@@ -23,7 +27,7 @@ async function request(path, { method = "GET", body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     });
   } catch (err) {
-    throw new GlobeApiError(`Could not reach ${API_BASE} -- is the wardline API running?`, 0);
+    throw new GlobeApiError(`Could not reach ${API_BASE || location.origin} -- is the wardline API running?`, 0);
   }
   const data = await response.json().catch(() => null);
   if (!response.ok) {

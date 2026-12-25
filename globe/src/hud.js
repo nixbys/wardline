@@ -36,13 +36,13 @@ export class Hud {
         </select>
         <div class="hud__history-period">
           <span style="color:var(--text-tertiary)">Period A</span>
-          <input class="hud__date" id="historyAStart" type="date" />
-          <input class="hud__date" id="historyAEnd" type="date" />
+          <input class="hud__date" id="historyAStart" type="date" aria-label="Period A start" />
+          <input class="hud__date" id="historyAEnd" type="date" aria-label="Period A end" />
         </div>
         <div class="hud__history-period">
           <span style="color:var(--text-tertiary)">Period B</span>
-          <input class="hud__date" id="historyBStart" type="date" />
-          <input class="hud__date" id="historyBEnd" type="date" />
+          <input class="hud__date" id="historyBStart" type="date" aria-label="Period B start" />
+          <input class="hud__date" id="historyBEnd" type="date" aria-label="Period B end" />
         </div>
         <button class="pill pill--button" id="historyCompareBtn" type="button">Compare</button>
         <div class="hud__status" id="historyResult"></div>

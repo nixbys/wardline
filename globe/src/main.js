@@ -1,3 +1,4 @@
+import "./cesium-base.js";
 import * as Cesium from "cesium";
 import "cesium/Build/Cesium/Widgets/widgets.css";
 import { GlobeApi } from "./api.js";

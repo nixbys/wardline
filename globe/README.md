@@ -12,8 +12,7 @@ repo root. It's intentionally a much smaller slice of what that project
 does: aircraft, satellites, vessels, traffic (click-to-query), and a
 two-tool voice control (fly-to, layer toggle), not its cinematic camera
 system, cockpit mode, CCTV, or the other ~15 data sources it also
-integrates. The rest would come in through a fork,
-[nixbys/gods-eye-view](https://github.com/nixbys/gods-eye-view).
+integrates.
 
 ## Running it
 
