@@ -79,7 +79,28 @@ curl -X POST http://localhost:8000/v1/query \
 
 `mode` is `"fast"` (text-only retrieval), `"auto"` (text + knowledge graph, default), or `"research"` (bounded multi-step agent — decomposes the question, calls retrieval/graph tools iteratively up to a step/token budget, and requires every claim in its final answer to carry a citation before returning).
 
-By default the query/agent planes run against `LLM_CLIENT_MODE=mock` — a deterministic, no-network synthesizer that does real extractive work over whatever retrieval actually finds (so the whole pipeline is exercisable without an API key). Set `LLM_CLIENT_MODE=live`, `LLM_PROVIDER`, and `LLM_API_KEY` in `.env` for genuine grounded synthesis from a real model.
+By default the query/agent planes run against `LLM_CLIENT_MODE=mock`: a deterministic, no-network synthesizer that does real extractive work over whatever retrieval actually finds (so the whole pipeline is exercisable without an API key). Set `LLM_CLIENT_MODE=live` in `.env` for answers written by a model: `LLM_PROVIDER=anthropic` with `LLM_API_KEY`, or a local model (below).
+
+### Local models
+
+`LLM_PROVIDER=openai-compatible` sends synthesis to any server with an OpenAI-style `/chat/completions` endpoint: [Ollama](https://ollama.com), llama.cpp's `llama-server`, Llamafile or Kobold.cpp. Questions and sources then never leave your machine. With Ollama:
+
+```bash
+OLLAMA_CONTEXT_LENGTH=16384 ollama serve   # or -e OLLAMA_CONTEXT_LENGTH=16384 on its container
+ollama pull qwen2.5:7b
+```
+
+```dotenv
+LLM_CLIENT_MODE=live
+LLM_PROVIDER=openai-compatible
+LLM_BASE_URL=http://host.containers.internal:11434/v1   # host.docker.internal under Docker
+LLM_MODEL=qwen2.5:7b
+```
+
+- **Context length matters most.** Wardline sends about a dozen sources (roughly 6,000 tokens). If the server's context window is smaller, it silently drops the start of the prompt and the model answers from whatever is left. Ollama's default can be 4,096 tokens, so set at least 16,384.
+- **Model size**: 7B to 13B models balance quality and speed on 8 to 16 GB of RAM; smaller ones misread sources. Tested with `qwen2.5:7b` on a CPU: correct, cited answers in about two minutes each.
+- `LLM_API_KEY` is optional here and is sent as a bearer token when set. `LLM_TIMEOUT_SECONDS` (default 300) bounds one model call.
+- Citation checking still applies: a sentence that cites no retrieved source is dropped, so a weaker model gives more "insufficient evidence" answers, not uncited ones.
 
 **Bounded date ranges and period comparison**: `filters` accepts `published_after`/`published_before` (ISO dates, half-open range — `published_before` is exclusive), and plain-language "since 2020", "before 2020", and "between 2020 and 2023" are recognized automatically without setting `filters` at all. In `research` mode, the agent can also scope two differently-dated `search_text` calls itself for a "how did X change between A and B" question and compare what each period's sources actually say — a real synthesized comparison needs `LLM_CLIENT_MODE=live`, since the mock synthesizer only does extractive work, not reasoning across two result sets.
 

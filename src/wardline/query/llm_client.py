@@ -1,8 +1,9 @@
 """LLM client abstraction for the query/agent planes.
 
-`settings.llm_client_mode` selects the implementation: "mock" (default in
-this environment — no LLM_API_KEY is configured) or "live" (real calls to
-`settings.llm_provider`'s API). Both implement the same Protocol so
+`settings.llm_client_mode` selects the implementation: "mock" (the default,
+needing no model: answers quote source sentences) or "live" (real calls to
+`settings.llm_provider`: "anthropic", or "openai-compatible" for a local
+model server such as Ollama). Both implement the same Protocol so
 query/pipeline.py and agent/loop.py never know which one they're talking to.
 """
 
@@ -218,66 +219,141 @@ def _pick_sentences(question: str, sources: list[dict]) -> list[tuple[str, str]]
     return picked
 
 
-class AnthropicLLMClient:
-    """Live LLM client, Anthropic backend. Requires LLM_API_KEY
-    (LLM_CLIENT_MODE=live, LLM_PROVIDER=anthropic — the default and, for
-    now, only implemented provider)."""
+class _ChatLLMClient:
+    """Shared prompt handling for live providers. Each subclass sends one
+    system + one user message through `_complete` and returns the reply
+    text, or None when the model declined."""
+
+    def _complete(self, system: str, user: str, effort: str) -> str | None:
+        raise NotImplementedError
+
+    def decompose(self, question: str) -> list[SubQuestion]:
+        text = self._complete(DECOMPOSITION_PROMPT, question, "low") or "{}"
+        try:
+            payload = json.loads(_strip_code_fence(text))
+            return [SubQuestion(q=sq["q"], route=sq["route"]) for sq in payload["subquestions"]]
+        except (json.JSONDecodeError, KeyError, TypeError) as exc:
+            logger.error("llm.decompose_parse_failed", error=str(exc), raw=text[:500])
+            return [SubQuestion(q=question, route="text")]
+
+    def synthesize(self, question: str, sources: list[dict]) -> str:
+        # Footnote markers such as [23] look like citations, and smaller models
+        # cite them instead of the source ids.
+        sources = [{**src, "text": _FOOTNOTE_RE.sub("", src["text"])} for src in sources]
+        text = self._complete(
+            SYSTEM_SYNTHESIS, build_synthesis_user_message(question, sources), "high"
+        )
+        if text is None:
+            logger.error("llm.synthesis_refused")
+            return "The model declined to answer this question."
+        return text
+
+    def next_action(self, question: str, history: list[dict]) -> dict:
+        from wardline.agent.prompts import AGENT_SYSTEM_PROMPT, build_agent_user_message
+
+        text = self._complete(
+            AGENT_SYSTEM_PROMPT, build_agent_user_message(question, history), "high"
+        )
+        if text is None:
+            return {
+                "tool": "finish",
+                "args": {"answer": "The model declined to answer.", "citations": []},
+            }
+        try:
+            return json.loads(_strip_code_fence(text or "{}"))
+        except json.JSONDecodeError as exc:
+            logger.error("llm.next_action_parse_failed", error=str(exc), raw=text[:500])
+            return {"tool": "finish", "args": {"answer": "", "citations": []}}
+
+
+# Models that accept server-side refusal fallbacks ("default" routes a declined
+# request to another model by refusal category). Others are called without it.
+_FALLBACK_MODELS = frozenset(
+    {
+        "claude-fable-5-2",
+        "claude-fable-5-1",
+        "claude-opus-5-5",
+        "claude-opus-5",
+        "claude-sonnet-5-5",
+    }
+)
+
+
+class AnthropicLLMClient(_ChatLLMClient):
+    """Live LLM client, Anthropic backend (LLM_PROVIDER=anthropic, the
+    default). Requires LLM_API_KEY."""
 
     def __init__(self):
         import anthropic
 
         settings = get_settings()
         self._model = settings.llm_model
+        self._effort = settings.llm_effort
         self._client = anthropic.Anthropic(api_key=settings.llm_api_key)
 
-    def decompose(self, question: str) -> list[SubQuestion]:
-        response = self._client.messages.create(
+    def _complete(self, system: str, user: str, effort: str) -> str | None:
+        kwargs: dict = {}
+        # Current models think on every request and the thinking counts
+        # toward max_tokens, so leave room for it ahead of the answer.
+        if self._effort:
+            kwargs["output_config"] = {"effort": effort if self._effort == "auto" else self._effort}
+        if self._model in _FALLBACK_MODELS:
+            kwargs["betas"] = ["server-side-fallback-2026-07-01"]
+            kwargs["fallbacks"] = "default"
+        response = self._client.beta.messages.create(
             model=self._model,
-            max_tokens=1024,
-            system=DECOMPOSITION_PROMPT,
-            messages=[{"role": "user", "content": question}],
-        )
-        text = next((b.text for b in response.content if b.type == "text"), "{}")
-        try:
-            payload = json.loads(_strip_code_fence(text))
-            return [SubQuestion(q=sq["q"], route=sq["route"]) for sq in payload["subquestions"]]
-        except (json.JSONDecodeError, KeyError) as exc:
-            logger.error("llm.decompose_parse_failed", error=str(exc), raw=text[:500])
-            return [SubQuestion(q=question, route="text")]
-
-    def synthesize(self, question: str, sources: list[dict]) -> str:
-        user_message = build_synthesis_user_message(question, sources)
-        response = self._client.messages.create(
-            model=self._model,
-            max_tokens=2048,
-            system=SYSTEM_SYNTHESIS,
-            messages=[{"role": "user", "content": user_message}],
+            max_tokens=16000,
+            system=system,
+            messages=[{"role": "user", "content": user}],
+            **kwargs,
         )
         if response.stop_reason == "refusal":
-            logger.error("llm.synthesis_refused")
-            return "The model declined to answer this question."
+            return None
         return next((b.text for b in response.content if b.type == "text"), "")
 
-    def next_action(self, question: str, history: list[dict]) -> dict:
-        from wardline.agent.prompts import AGENT_SYSTEM_PROMPT, build_agent_user_message
 
-        response = self._client.messages.create(
-            model=self._model,
-            max_tokens=1024,
-            system=AGENT_SYSTEM_PROMPT,
-            messages=[{"role": "user", "content": build_agent_user_message(question, history)}],
+class OpenAICompatibleLLMClient(_ChatLLMClient):
+    """Live LLM client for any server with an OpenAI-style
+    `/chat/completions` endpoint (LLM_PROVIDER=openai-compatible): local
+    model servers such as Ollama, llama.cpp's server, Llamafile and
+    Kobold.cpp, so questions and sources never leave the machine.
+    LLM_BASE_URL is the server's API root, e.g. http://localhost:11434/v1
+    for Ollama; LLM_API_KEY is optional and sent as a bearer token."""
+
+    def __init__(self, transport=None):
+        import httpx
+
+        settings = get_settings()
+        if not settings.llm_base_url:
+            raise ValueError("LLM_PROVIDER=openai-compatible needs LLM_BASE_URL")
+        self._model = settings.llm_model
+        headers = (
+            {"Authorization": f"Bearer {settings.llm_api_key}"} if settings.llm_api_key else {}
         )
-        if response.stop_reason == "refusal":
-            return {
-                "tool": "finish",
-                "args": {"answer": "The model declined to answer.", "citations": []},
-            }
-        text = next((b.text for b in response.content if b.type == "text"), "{}")
-        try:
-            return json.loads(_strip_code_fence(text))
-        except json.JSONDecodeError as exc:
-            logger.error("llm.next_action_parse_failed", error=str(exc), raw=text[:500])
-            return {"tool": "finish", "args": {"answer": "", "citations": []}}
+        # Local models on a CPU can take minutes for one answer.
+        self._client = httpx.Client(
+            base_url=settings.llm_base_url.rstrip("/"),
+            headers=headers,
+            timeout=settings.llm_timeout_seconds,
+            transport=transport,
+        )
+
+    def _complete(self, system: str, user: str, effort: str) -> str | None:
+        response = self._client.post(
+            "/chat/completions",
+            json={
+                "model": self._model,
+                "messages": [
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": user},
+                ],
+            },
+        )
+        response.raise_for_status()
+        choice = response.json()["choices"][0]
+        if choice.get("finish_reason") == "content_filter":
+            return None
+        return choice["message"].get("content") or ""
 
 
 def _strip_code_fence(text: str) -> str:
@@ -294,4 +370,6 @@ def get_llm_client() -> LLMClient:
         return MockLLMClient()
     if settings.llm_provider == "anthropic":
         return AnthropicLLMClient()
+    if settings.llm_provider == "openai-compatible":
+        return OpenAICompatibleLLMClient()
     raise ValueError(f"unsupported LLM_PROVIDER: {settings.llm_provider!r}")

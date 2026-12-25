@@ -88,13 +88,18 @@ class Settings(BaseSettings):
     s3_region: str = "us-east-1"
 
     # --- LLM backend ---
-    # Provider-neutral naming on purpose: `llm_provider` picks the
-    # implementation in query/llm_client.py's get_llm_client(), so adding a
-    # second provider later is a new branch there, not a settings/docs
-    # rename. Only "anthropic" is implemented today.
+    # `llm_provider` picks the implementation in query/llm_client.py's
+    # get_llm_client(): "anthropic" or "openai-compatible" (a local model
+    # server such as Ollama, llama.cpp or Llamafile at `llm_base_url`).
     llm_provider: str = "anthropic"
     llm_api_key: str | None = None
-    llm_model: str = "claude-opus-4-8"
+    llm_model: str = "claude-opus-5-5"
+    llm_base_url: str | None = None  # openai-compatible only, e.g. http://localhost:11434/v1
+    llm_timeout_seconds: float = 300.0  # openai-compatible only; local models can be slow
+    # anthropic only: "auto" picks low effort for query planning and high for
+    # answers; a level (low|medium|high|xhigh|max) applies to every call; empty
+    # sends none, for models without effort support.
+    llm_effort: str = "auto"
     llm_client_mode: str = "mock"  # "mock" | "live" — see query/llm_client.py
 
     # --- Embeddings / reranking (local, no paid API) ---

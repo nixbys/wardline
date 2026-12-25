@@ -11,6 +11,25 @@ from dataclasses import dataclass, field
 
 _SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+")
 _CITATION_RE = re.compile(r"\[([\w\-]+)\]")
+# Smaller models often copy the source markup (`[source id="c1"]`, `[id="c1"]`)
+# instead of writing `[c1]`; read it as the same citation. The id is still
+# checked below.
+_SOURCE_TAG_RE = re.compile(r'\[\s*(?:source\s+)?id\s*=\s*"?([\w\-]+)"?[^\]]*\]', re.IGNORECASE)
+_LEADING_CITATIONS_RE = re.compile(r"(?:\s*\[[\w\-]+\])+")
+
+
+def _split_sentences(text: str) -> list[str]:
+    """Split into sentences. Citations written after a full stop
+    (`... Gebbia. [c1] Next sentence.`) belong to the sentence before."""
+    sentences: list[str] = []
+    for part in (s.strip() for s in _SENTENCE_SPLIT_RE.split(text)):
+        lead = _LEADING_CITATIONS_RE.match(part)
+        if sentences and lead:
+            sentences[-1] = f"{sentences[-1]} {lead.group(0).strip()}"
+            part = part[lead.end() :].strip()
+        if part:
+            sentences.append(part)
+    return sentences
 
 
 @dataclass
@@ -32,7 +51,7 @@ def verify_citations(raw_answer: str, valid_source_ids: set[str]) -> VerifiedAns
     if not raw_answer.strip():
         return VerifiedAnswer(text="", insufficient_evidence=True)
 
-    sentences = [s.strip() for s in _SENTENCE_SPLIT_RE.split(raw_answer) if s.strip()]
+    sentences = _split_sentences(_SOURCE_TAG_RE.sub(r"[\1]", raw_answer))
     kept_sentences: list[str] = []
     claims: list[Claim] = []
 
@@ -48,5 +67,8 @@ def verify_citations(raw_answer: str, valid_source_ids: set[str]) -> VerifiedAns
 
     confidence = len(kept_sentences) / len(sentences) if sentences else 0.0
     return VerifiedAnswer(
-        text=" ".join(kept_sentences), claims=claims, confidence=confidence, insufficient_evidence=False
+        text=" ".join(kept_sentences),
+        claims=claims,
+        confidence=confidence,
+        insufficient_evidence=False,
     )
