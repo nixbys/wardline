@@ -84,15 +84,20 @@
 }
 
 /* Brand mark, shared by the landing, auth, app and ops pages. */
+/* The Wardline mark (brand/mark.svg): its ink tile stays the same in both themes. */
 .nav__mark {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
-  background: var(--accent);
+  border-radius: 25%;
+  background: #18181b;
+  box-shadow: inset 0 0 0 1px var(--border);
   display: grid;
-  place-items: center;
-  color: var(--text-on-accent);
   flex-shrink: 0;
+}
+
+.nav__mark svg {
+  width: 100%;
+  height: 100%;
 }
 
 .btn--icon {
