@@ -1,3 +1,8 @@
+/* Page side gutter, shared by sections and the CTA band. */
+:root {
+  --gutter: clamp(1.25rem, 4vw, 3rem);
+}
+
 .nav {
   position: sticky;
   top: 0;
@@ -5,6 +10,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 1rem;
   padding: 1rem clamp(1.25rem, 4vw, 3rem);
   background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
   backdrop-filter: blur(10px);
@@ -19,17 +25,6 @@
   font-size: 1.15rem;
 }
 
-.nav__mark {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
-  background: var(--accent);
-  display: grid;
-  place-items: center;
-  color: var(--text-on-accent);
-  flex-shrink: 0;
-}
-
 .nav__links {
   display: flex;
   align-items: center;
@@ -39,6 +34,8 @@
 }
 
 .nav__links a {
+  padding-block: 0.25rem;
+  white-space: nowrap;
   text-decoration: none;
   transition: color var(--transition-fast);
 }
@@ -59,7 +56,7 @@
   gap: 1.75rem;
 }
 
-@media (max-width: 780px) {
+@media (max-width: 1080px) {
   .nav__links {
     display: none;
   }
@@ -217,7 +214,7 @@
 .section {
   max-width: var(--container-max);
   margin: 0 auto;
-  padding: clamp(3rem, 7vw, 5rem) clamp(1.25rem, 4vw, 3rem);
+  padding: clamp(3rem, 7vw, 5rem) var(--gutter);
 }
 
 .section__head {
@@ -229,6 +226,7 @@
   gap: 0.75rem;
 }
 
+.section__head h1,
 .section__head h2 {
   font-size: clamp(1.7rem, 3.5vw, 2.3rem);
 }
@@ -312,7 +310,8 @@
 .stats__item strong {
   display: block;
   font-family: var(--font-serif);
-  font-size: 2rem;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  white-space: nowrap;
   color: var(--accent);
 }
 
@@ -326,8 +325,9 @@
 .cta-band {
   position: relative;
   overflow: hidden;
-  max-width: var(--container-max);
-  margin: 0 auto clamp(3rem, 7vw, 5rem);
+  /* Line up with the section content edges at every width. */
+  margin: 0 max(var(--gutter), (100% - var(--container-max)) / 2 + var(--gutter))
+    clamp(3rem, 7vw, 5rem);
   padding: clamp(2.5rem, 6vw, 3.5rem);
   border-radius: var(--radius-xl);
   background: var(--bg-elevated);
@@ -409,6 +409,7 @@
 }
 
 .footer__col a {
+  padding-block: 0.2rem;
   text-decoration: none;
   color: var(--text-tertiary);
 }

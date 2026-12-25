@@ -1,5 +1,5 @@
 /*
- * Support Wardline: POST /v1/billing/donate is public (no account needed),
+ * Support this instance (the money goes to its operator): POST /v1/billing/donate is public (no account needed),
  * so this never checks WardlineApi.isConfigured() -- only the base URL needs
  * to be reachable.
  */

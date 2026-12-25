@@ -236,7 +236,7 @@ Not yet built: passkeys/WebAuthn (TOTP only for now) and org/workspace seat mana
 
 ## Donations
 
-Wardline is free and open source; every feature is available to every account. The only payment flow is an optional one-time donation, which unlocks nothing.
+Wardline is free and open source; every feature is available to every account. The only payment flow is an optional one-time donation, which unlocks nothing. It is paid to whoever runs the instance (their Stripe account), not to the Wardline project, and the page says so.
 
 `POST /v1/billing/donate` is public (no account needed) and takes an amount and an optional message. With `BILLING_MODE=mock` (the default) the donation is recorded immediately and Stripe is never called. With `BILLING_MODE=stripe`, plus `STRIPE_API_KEY` and `STRIPE_WEBHOOK_SECRET`, it returns a Stripe Checkout URL for a one-time payment, and the `Donation` row is written when Stripe's webhook (`POST /v1/billing/webhook`) confirms it. `web/donate.html` is the page that calls it.
 

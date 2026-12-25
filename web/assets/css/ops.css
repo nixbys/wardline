@@ -63,6 +63,8 @@
 
 .ops-filters .input {
   width: auto;
+  padding-block: 0.35rem;
+  font-size: 0.8125rem;
 }
 
 .ops-table-wrap {
