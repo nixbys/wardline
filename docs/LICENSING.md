@@ -37,12 +37,13 @@ Plain-language summary of AGPL: [choosealicense.com](https://choosealicense.com/
 
 `scripts/check_licenses.py` runs in CI after the package is installed. It reads the licence metadata of every installed Python package and fails the build if one isn't on its allow list of AGPL-compatible licences, or matches a known-incompatible one (GPL-2.0-only, SSPL, BUSL, Commons Clause, Elastic, proprietary). Run it yourself with `python scripts/check_licenses.py` in the same environment.
 
+PyTorch comes from its CPU-only index (see `scripts/regenerate_lockfile.sh`). The default build pulls in NVIDIA's proprietary CUDA packages, which Wardline doesn't use, and the check fails if they come back. Installing from `pyproject.toml` without the lock file still gets the default build.
+
 Packages it accepts only as named exceptions:
 
 | Package | Metadata says | Why it's fine |
 |---|---|---|
 | igraph | "GPL" | Source headers say GPL version 2 or any later version, which is compatible. |
-| nvidia-\*, cuda-toolkit | NVIDIA proprietary | Pulled in by the default CUDA build of PyTorch. Wardline doesn't redistribute them: anyone installing Wardline downloads them from PyPI under NVIDIA's terms. Wardline runs on CPU, so switching to the CPU-only PyTorch build would remove them. |
 
 The check covers Python packages only. Other parts to review by hand:
 

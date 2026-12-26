@@ -35,6 +35,7 @@ releases, so entries are grouped by date instead of version number.
 - The Wardline mark and a social preview image in `brand/`; the README shows the mark.
 
 ### Changed
+- **PyTorch is the CPU-only build** (#88): the lock file no longer installs NVIDIA's CUDA packages, which Wardline never used, so the `api` and `worker` images are several GB smaller and contain no proprietary Python packages. Rebuild the images (`docker compose build`) to get it. The licence check now fails if those packages return.
 - **The web pages and the Live Globe show the Wardline mark** in place of a placeholder cube, and use it as the tab icon. The mark keeps its ink tile in light and dark themes, as `brand/README.md` asks.
 - **Licence is now AGPL-3.0-or-later** (was Apache-2.0). Self-hosting and changing Wardline stay free; anyone who runs a changed version as a service for other people must offer them its source. Versions up to 0.1.0 stay available under Apache-2.0. Reasons and the dependency compatibility table: `docs/LICENSING.md`.
 - **Dependency licences are checked in CI**: `scripts/check_licenses.py` fails the build when an installed package's licence can't be combined with AGPL-3.0, and a scheduled workflow opens a licence review issue each January.

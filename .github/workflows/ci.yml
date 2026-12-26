@@ -138,9 +138,13 @@ jobs:
         # Temporary: pillow 13.0.0 CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9)
         # is in ImageMath, which nothing here calls, and has no fixed release.
         # Same end: a fixed pillow from Dependabot, or 2027-01-31.
+        # torch is audited without its +cpu suffix: PyPI doesn't list that
+        # build, so pip-audit would skip it and still pass. --disable-pip
+        # reads the pinned versions as written.
         run: |
           pip install --require-hashes -r .github/requirements-ci.txt
-          pip-audit -r requirements-lock.txt \
+          sed -E 's/^(torch==[0-9.]+)\+cpu/\1/' requirements-lock.txt > "$RUNNER_TEMP/audit.txt"
+          pip-audit --disable-pip --require-hashes -r "$RUNNER_TEMP/audit.txt" \
             --ignore-vuln CVE-2026-137940 \
             --ignore-vuln GHSA-rr9w-vmjp-9cg9
       - name: Gitleaks (secret scanning)
