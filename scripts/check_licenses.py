@@ -65,13 +65,7 @@ DENIED = (
 EXCEPTIONS = {
     # Metadata says only "GPL"; the source headers say version 2 or later.
     "igraph": "GPL-2.0-or-later per source headers",
-    # NVIDIA CUDA runtime wheels pulled in by the default (CUDA) torch build.
-    # Wardline does not ship them: users install them from PyPI themselves.
-    # Removed once torch comes from the CPU-only index.
-    "cuda-toolkit": "NVIDIA CUDA, installed by the user from PyPI, not redistributed",
 }
-NVIDIA_PREFIX = "nvidia-"
-NVIDIA_REASON = "NVIDIA CUDA, installed by the user from PyPI, not redistributed"
 
 SELF = {"wardline"}
 
@@ -108,8 +102,6 @@ def verdict(name: str, licence: str) -> tuple[bool, str]:
         return True, "this project"
     if name in EXCEPTIONS:
         return True, f"exception: {EXCEPTIONS[name]}"
-    if name.startswith(NVIDIA_PREFIX):
-        return True, f"exception: {NVIDIA_REASON}"
     text = re.sub(r"\s+", " ", licence.lower())
     if not text:
         return False, "no licence metadata"

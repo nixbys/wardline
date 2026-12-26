@@ -54,8 +54,12 @@ def test_incompatible_or_unknown_licences_fail(licence):
 
 def test_named_exceptions_pass():
     assert check_licenses.verdict("igraph", "GPL")[0]
-    assert check_licenses.verdict("nvidia-cublas", "LicenseRef-NVIDIA-Proprietary")[0]
     assert check_licenses.verdict("wardline", "")[0]
+
+
+def test_cuda_wheels_fail():
+    # The lock uses the CPU-only torch build; the default build brings these back.
+    assert not check_licenses.verdict("nvidia-cublas", "LicenseRef-NVIDIA-Proprietary")[0]
 
 
 def test_installed_environment_passes():
