@@ -72,9 +72,8 @@ a fix has shipped and we've agreed on disclosure — see below.
 
 ## Supported versions
 
-This project doesn't cut tagged releases yet (see `CHANGELOG.md`) — only the
-tip of `master` is supported. Fixes land there; there's no backport policy
-until versioned releases start.
+Only the latest release is supported (see `CHANGELOG.md`). Fixes land on `master`
+and go out in the next release; older versions don't get backports.
 
 ## Disclosure timeline
 

@@ -24,7 +24,7 @@ from wardline.common.config import Settings
 
 
 def configure_observability(app: FastAPI, settings: Settings) -> None:
-    resource = Resource.create({"service.name": settings.app_name, "service.version": "0.1.0"})
+    resource = Resource.create({"service.name": settings.app_name, "service.version": "0.2.0"})
     provider = TracerProvider(resource=resource)
 
     exporter = (
