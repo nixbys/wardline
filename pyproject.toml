@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "wardline"
-version = "0.1.0"
+version = "0.2.0"
 description = "Lawful OSINT + AI research platform: hybrid RAG + knowledge graph over public/licensed/consented sources."
 readme = "README.md"
 license = "AGPL-3.0-or-later"

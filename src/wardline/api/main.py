@@ -74,7 +74,7 @@ def create_app() -> FastAPI:
     # Starlette's ServerErrorMiddleware only suppresses tracebacks from
     # unhandled exceptions when debug is False. Set explicitly so it can't
     # be silently flipped by a future FastAPI default change.
-    app = FastAPI(title="wardline", version="0.1.0", lifespan=lifespan, debug=False)
+    app = FastAPI(title="wardline", version="0.2.0", lifespan=lifespan, debug=False)
 
     app.state.limiter = limiter
     app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)

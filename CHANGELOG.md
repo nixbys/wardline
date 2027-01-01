@@ -1,10 +1,29 @@
 # Changelog
 
 All notable changes to this project are documented here. Format loosely follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project doesn't yet cut tagged
-releases, so entries are grouped by date instead of version number.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow
+[Semantic Versioning](https://semver.org/). Before 1.0, a minor version can contain breaking changes;
+they are listed under **Upgrading**.
 
 ## [Unreleased]
+
+## [0.2.0] - 2026-12-31
+
+The first tagged release. Everything since the initial 0.1.0 build is listed below.
+
+### Upgrading
+Take a backup first: some of these steps can't be undone.
+
+1. **Back up and export before updating the code.** Run `scripts/backup.sh` on the old version. The object store changed from MinIO to SeaweedFS, and the backup is how your stored files move across. Migration 0014 deletes the `subscriptions` and `enterprise_leads` tables and their rows, so also export anything you still need from them now. Downgrading brings back empty tables only.
+2. **Check `.env` against `.env.example`.** `ANTHROPIC_API_KEY` and `ANTHROPIC_MODEL` are now `LLM_API_KEY` and `LLM_MODEL`, and `S3_ENDPOINT_URL` is now `http://seaweedfs:8333`.
+3. **Rebuild the images** with `docker compose -f docker/docker-compose.yml build`, start the stack, then run `scripts/restore.sh` with your backup.
+   Restoring an older backup also brings back the older database layout, so update it again and restart:
+
+   ```bash
+   docker compose -f docker/docker-compose.yml run --rm api python -m alembic upgrade head
+   docker compose -f docker/docker-compose.yml restart api worker
+   ```
+4. **The licence is now AGPL-3.0-or-later.** If you run a changed version as a service for other people, you must offer them its source. See `docs/LICENSING.md`.
 
 ### Fixed
 - **Models are not downloaded again on every start**: the embedding and reranker models (about 220 MB) lived in the container's home folder, so recreating the `api` or `worker` container fetched them from Hugging Face again, and every start checked for updates. They now live in a `model_cache` volume, and a cached model loads without contacting Hugging Face. Rebuild the images (`docker compose build`) so the cache folder belongs to the app user.

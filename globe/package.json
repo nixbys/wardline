@@ -1,7 +1,7 @@
 {
   "name": "wardline-globe",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Wardline Live Globe -- a 3D CesiumJS visualization of live public geospatial feeds, proxied through the wardline API. An original build inspired by (not a vendored copy of) github.com/bilawalsidhu/gods-eye-view (MIT); see README.md.",
   "type": "module",
   "license": "AGPL-3.0-or-later",
