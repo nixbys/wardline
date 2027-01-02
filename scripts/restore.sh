@@ -14,8 +14,21 @@ read -r -p "This overwrites the current Postgres/Neo4j/object store data with th
 [ "$CONFIRM" = "yes" ] || { echo "Aborted."; exit 1; }
 
 echo "==> Postgres"
-$COMPOSE exec -T postgres pg_restore -U "${POSTGRES_USER:-wardline}" -d "${POSTGRES_DB:-wardline}" \
-  --clean --if-exists < "${IN}/postgres.dump"
+PGUSER="${POSTGRES_USER:-wardline}"
+PGDB="${POSTGRES_DB:-wardline}"
+# Stop on a missing or unreadable dump before anything is dropped.
+$COMPOSE exec -T postgres pg_restore --list < "${IN}/postgres.dump" > /dev/null
+# They would reconnect and write while the restore is running.
+$COMPOSE stop api worker
+# Start from an empty database: pg_restore --clean leaves tables newer than the
+# backup in place, which breaks both the restore and the migrations after it.
+$COMPOSE exec -T postgres dropdb -U "$PGUSER" --maintenance-db=postgres --if-exists --force "$PGDB"
+$COMPOSE exec -T postgres createdb -U "$PGUSER" --maintenance-db=postgres "$PGDB"
+$COMPOSE exec -T postgres pg_restore -U "$PGUSER" -d "$PGDB" < "${IN}/postgres.dump"
+
+echo "==> Migrations"
+# An older backup brings back the older schema; a current one needs no change.
+$COMPOSE run --rm --no-deps migrator
 
 echo "==> Neo4j (requires downtime)"
 $COMPOSE stop neo4j
@@ -30,5 +43,5 @@ OBJ="${IN}/objects"; [ -d "$OBJ" ] || OBJ="${IN}/minio"
 $COMPOSE run --rm --no-deps -v "${OBJ}:/backup:ro" api \
   python -m wardline.cli blob-restore /backup
 
-echo "==> Done. Restart api/worker so any in-memory caches pick up the restored state:"
-echo "    docker compose -f docker/docker-compose.yml restart api worker"
+echo "==> Done. Start api and worker again (stopped for the restore):"
+echo "    docker compose -f docker/docker-compose.yml up -d api worker"

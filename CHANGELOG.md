@@ -7,6 +7,9 @@ they are listed under **Upgrading**.
 
 ## [Unreleased]
 
+### Fixed
+- **Restoring an older backup works** (#93): `scripts/restore.sh` left the database on the backup's older schema, and stopped halfway when the backup was made before a migration that added tables. It now checks that the dump is readable, stops `api` and `worker`, restores into an empty database, and runs the migrations. Start the two services again afterwards with the command it prints.
+
 ## [0.2.0] - 2026-12-31
 
 The first tagged release. Everything since the initial 0.1.0 build is listed below.
