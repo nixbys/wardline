@@ -18,6 +18,8 @@ PGUSER="${POSTGRES_USER:-wardline}"
 PGDB="${POSTGRES_DB:-wardline}"
 # Stop on a missing or unreadable dump before anything is dropped.
 $COMPOSE exec -T postgres pg_restore --list < "${IN}/postgres.dump" > /dev/null
+# They would reconnect and write while the restore is running.
+$COMPOSE stop api worker
 # Start from an empty database: pg_restore --clean leaves tables newer than the
 # backup in place, which breaks both the restore and the migrations after it.
 $COMPOSE exec -T postgres dropdb -U "$PGUSER" --maintenance-db=postgres --if-exists --force "$PGDB"
@@ -41,5 +43,5 @@ OBJ="${IN}/objects"; [ -d "$OBJ" ] || OBJ="${IN}/minio"
 $COMPOSE run --rm --no-deps -v "${OBJ}:/backup:ro" api \
   python -m wardline.cli blob-restore /backup
 
-echo "==> Done. Restart api/worker so any in-memory caches pick up the restored state:"
-echo "    docker compose -f docker/docker-compose.yml restart api worker"
+echo "==> Done. Start api and worker again (stopped for the restore):"
+echo "    docker compose -f docker/docker-compose.yml up -d api worker"
