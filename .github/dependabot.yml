@@ -32,12 +32,14 @@ updates:
       - dependency-name: "mpmath"
         versions: [">=1.4"]
       - dependency-name: "opensearch-protobufs"
-      # Prefect 3.9 (the newest) needs fastapi below 0.166 and python-dateutil
-      # below 3; spaCy 3.8 needs srsly below 3. Drop each once they allow it.
+      # Prefect 3.9 (the newest) needs fastapi below 0.166, python-dateutil
+      # below 3 and python-slugify below 9.3; spaCy 3.8 needs srsly below 3. Drop each once they allow it.
       - dependency-name: "fastapi"
         versions: [">=0.166"]
       - dependency-name: "python-dateutil"
         versions: [">=3"]
+      - dependency-name: "python-slugify"
+        versions: [">=9.3"]
       - dependency-name: "srsly"
         versions: [">=3"]
 
